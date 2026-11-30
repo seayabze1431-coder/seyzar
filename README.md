@@ -1,0 +1,2 @@
+# seyzar
+seyzar.ai
