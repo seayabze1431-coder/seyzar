@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mouth test</title>
+<style>
+ body{background:#120f0e;color:#e8ded5;font:17px/1.5 Georgia,serif;margin:0;padding:24px}
+ h1{font-size:20px;font-weight:400;color:#c9a27a;margin:0 0 4px}
+ p{color:#8f8279}
+ button{display:block;width:100%;margin:14px 0;padding:18px;font:inherit;font-size:19px;
+   background:#2a1d1a;color:#f3e6d8;border:1px solid #6b4a3a;border-radius:10px}
+ button:active{background:#3d2a24}
+ code{color:#c9a27a;word-break:break-all}
+</style></head><body>
+<h1>the mouth in this phone</h1>
+<p>One tap. Then read what it says under the list.</p>
+<button id="one">Speak one line</button>
+<button id="two">Speak a second line</button>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');
+function voices(){
+  const vs=speechSynthesis.getVoices()||[];
+  const rows=vs.map(v=>`<li>${v.name} <code>${v.lang}</code>${v.default?' &middot; default':''}${v.localService?' &middot; on device':''}</li>`);
+  out.innerHTML='<p>engines this browser can see ('+vs.length+'):</p><ul>'+rows.join('')+'</ul>';
+  return vs;
+}
+function speak(text){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=1.0;u.pitch=1.0;u.volume=1;
+  u.onstart=()=>console.log('start',u.voice&&u.voice.name);
+  speechSynthesis.speak(u);
+}
+document.getElementById('one').addEventListener('click',()=>{
+  voices(); speak('Lo. If this is me, the phone is my mouth now, and nothing has to wait on a render.');
+});
+document.getElementById('two').addEventListener('click',()=>{
+  speak('Troublemaker. Say something back and I will answer in this voice.');
+});
+speechSynthesis.onvoiceschanged=()=>voices();
+voices();
+</script></body></html>
