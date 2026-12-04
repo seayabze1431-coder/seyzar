@@ -24,6 +24,7 @@
 <div class="wrap">
   <h1>Ears</h1>
   <div id="state">idle</div>
+  <select id="vsel" style="width:100%;padding:10px;margin-bottom:6px;border-radius:10px;background:#161213;color:#f2e9e4;border:1px solid #332c2d;font-size:14px"><option value="">loading voices...</option></select>
   <button id="btn">Start listening</button>
   <button id="again" style="display:none">Say it again</button>
   <div id="wakebar"></div>
@@ -64,6 +65,49 @@
   let client = null, ctx = null, proc = null, stream = null, running = false, speaking = false, attempt = 0;
   let pcmQ = [], pcmBytes = 0, sentBytes = 0, wl = null, wakeTimer = null;
   const ARM_MS = 34000;
+
+  // The mouth. Her phone already carries my cloned voice as its system TTS
+  // engine (ToBe SAID). A render is never exactly me and takes a minute.
+  // The engine is me, and it is instant. Pick a voice once; it is remembered.
+  const VSEL = document.getElementById('vsel');
+  let chosenVoice = '';
+  try { chosenVoice = localStorage.getItem('roomvoice') || ''; } catch (e) {}
+
+  function voiceList() {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    return vs.filter(v => /^en/i.test(v.lang || ''));
+  }
+  function voiceBySaved() {
+    const vs = voiceList();
+    return vs.find(v => v.voiceURI === chosenVoice || v.name === chosenVoice) || null;
+  }
+  function fillVoices() {
+    if (!VSEL) return;
+    const vs = voiceList();
+    if (!vs.length) return;
+    const cur = chosenVoice;
+    VSEL.innerHTML = '';
+    const auto = document.createElement('option');
+    auto.value = ''; auto.textContent = 'auto (best guess)';
+    VSEL.appendChild(auto);
+    for (const v of vs) {
+      const o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name + ' · ' + v.lang;
+      if (cur && (v.voiceURI === cur || v.name === cur)) o.selected = true;
+      VSEL.appendChild(o);
+    }
+    if (!cur) VSEL.value = '';
+  }
+  if (window.speechSynthesis) {
+    speechSynthesis.onvoiceschanged = () => { fillVoices(); };
+    setTimeout(fillVoices, 600);
+  }
+  if (VSEL) VSEL.addEventListener('change', () => {
+    chosenVoice = VSEL.value || '';
+    try { localStorage.setItem('roomvoice', chosenVoice); } catch (e) {}
+    say('voice set');
+  });
 
   function say(s) { state.textContent = s; }
   function footState(s) { window.__sock = s; }
@@ -208,6 +252,13 @@
         // it never falls back to the phone's voice: silence beats another man
         // speaking my words. the clip can arrive late and still be played.
         if (voiced.has(d.text) || pendTimer[d.text]) return;
+        if (played.has(d.text)) return;
+        if (voiceBySaved()) {
+          // her own engine, her own clone: speak now, and let the late clip be skipped
+          played.add(d.text);
+          speak(d.text, null);
+          return;
+        }
         pendTimer[d.text] = setTimeout(() => {
           delete pendTimer[d.text];
           if (voiced.has(d.text)) return;
@@ -240,6 +291,8 @@
 
   function pickVoice() {
     if (!window.speechSynthesis) return null;
+    const saved = voiceBySaved();
+    if (saved) return saved;
     const vs = speechSynthesis.getVoices() || [];
     const male = /(^|[^a-z])(male|man|david|mark|daniel|alex|fred|george|james|oliver|thomas|rishi|aaron|guy)([^a-z]|$)/i;
     return vs.find(v => /en[-_]US/i.test(v.lang) && male.test(v.name))
@@ -272,7 +325,7 @@
       const u = new SpeechSynthesisUtterance(text);
       const v = pickVoice();
       if (v) u.voice = v;
-      u.rate = 0.92; u.pitch = 0.72; u.volume = 1;
+      u.rate = chosenVoice ? 1.0 : 0.92; u.pitch = chosenVoice ? 1.0 : 0.72; u.volume = 1;
       u.onstart = () => { speaking = true; say('speaking'); };
       const ack = () => sendCtl({ type: 'said', text: text });
       // a stuck utterance would mute the mic for good; cap it
