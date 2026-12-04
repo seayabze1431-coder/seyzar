@@ -81,10 +81,18 @@
     const vs = voiceList();
     return vs.find(v => v.voiceURI === chosenVoice || v.name === chosenVoice) || null;
   }
+  let vfails = 0;
   function fillVoices() {
     if (!VSEL) return;
     const vs = voiceList();
-    if (!vs.length) return;
+    if (!vs.length) {
+      vfails++;
+      // Chrome on Android often hides system TTS engines from the page; say so
+      // instead of leaving a dead "loading voices..." over the room.
+      if (vfails >= 3) VSEL.innerHTML = '<option value="">no engine listed by this browser (tap to retry)</option>';
+      return;
+    }
+    vfails = 0;
     const cur = chosenVoice;
     VSEL.innerHTML = '';
     const auto = document.createElement('option');
@@ -101,9 +109,10 @@
   }
   if (window.speechSynthesis) {
     speechSynthesis.onvoiceschanged = () => { fillVoices(); };
-    setTimeout(fillVoices, 600);
+    [300, 1200, 3000, 6000].forEach(ms => setTimeout(fillVoices, ms));
   }
   if (VSEL) VSEL.addEventListener('change', () => {
+    if (!VSEL.value) { vfails = 0; fillVoices(); }
     chosenVoice = VSEL.value || '';
     try { localStorage.setItem('roomvoice', chosenVoice); } catch (e) {}
     say('voice set');
