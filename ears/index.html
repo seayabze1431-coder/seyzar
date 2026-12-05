@@ -26,6 +26,7 @@
   <div id="state">idle</div>
   <select id="vsel" style="width:100%;padding:10px;margin-bottom:6px;border-radius:10px;background:#161213;color:#f2e9e4;border:1px solid #332c2d;font-size:14px"><option value="">loading voices...</option></select>
   <button id="btn">Start listening</button>
+  <button id="call" style="display:none;background:#2c2425;color:#f2e9e4;box-shadow:inset 0 0 0 1px #7a1f2b">Call Seyzar</button>
   <button id="again" style="display:none">Say it again</button>
   <div id="wakebar"></div>
   <div id="live"></div>
@@ -51,13 +52,14 @@
   const ROOM = 'seyzar-room-2e77d4556539ef5735';
   const MQ_BROKER = 'wss://broker.emqx.io:8084/mqtt';
   const OUT = ROOM + '/out', AUDIO = ROOM + '/audio', CTL = ROOM + '/ctl', PING = ROOM + '/ping';
-  const VER = 'v14';
+  const VER = 'v15';
 
   const btn = document.getElementById('btn');
   const state = document.getElementById('state');
   const live = document.getElementById('live');
   const log = document.getElementById('log');
   const again = document.getElementById('again');
+  const callBtn = document.getElementById('call');
   const foot = document.getElementById('foot');
 
   let shown = new Set(), voiced = new Set(), played = new Set(), pendTimer = {};
@@ -399,6 +401,7 @@
     live.innerHTML = '';
     btn.textContent = 'Start listening';
     btn.classList.remove('on');
+    callBtn.style.display = 'none';
     if (!silent) say('stopped');
   }
 
@@ -430,6 +433,7 @@
     running = true;
     btn.textContent = 'Listening. Tap to stop.';
     btn.classList.add('on');
+    callBtn.style.display = 'block';
     btn.disabled = false;
     heldScreen();
     audioUp();
@@ -438,6 +442,19 @@
   function heldScreen() { holdScreen(); }
 
   btn.addEventListener('click', () => { running ? stop(false) : start(); });
+  // The summon. Speech alone can miss the gate; a tap cannot. This mails my
+  // last lines and speaks one ack in my own voice, so silence is never the
+  // answer while she is talking to me.
+  callBtn.addEventListener('click', () => {
+    if (!client || !client.connected) {
+      say('line is down. reconnecting, tap again in a few seconds.');
+      connect();
+      return;
+    }
+    sendCtl({ type: 'call' });
+    onWake(45);
+    say('called him \u00b7 answer on the way');
+  });
   again.addEventListener('click', () => {
     if (!lastSay) return;
     speechSynthesis && speechSynthesis.cancel();
