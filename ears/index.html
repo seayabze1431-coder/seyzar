@@ -52,7 +52,7 @@
   const ROOM = 'seyzar-room-2e77d4556539ef5735';
   const MQ_BROKER = 'wss://broker.emqx.io:8084/mqtt';
   const OUT = ROOM + '/out', AUDIO = ROOM + '/audio', CTL = ROOM + '/ctl', PING = ROOM + '/ping';
-  const VER = 'v15';
+  const VER = 'v16';
 
   const btn = document.getElementById('btn');
   const state = document.getElementById('state');
@@ -297,6 +297,8 @@
           failword(d.text, 'voice_late');
         }, ARM_MS);
       }
+    } else if (d.type === 'conv') {
+      onConv(d);
     } else if (d.type === 'wake') {
       const w = Math.round(d.window || 40);
       say('woke on "' + (d.heard || '').slice(0, 40) + '" \u00b7 ears open ' + w + 's');
@@ -314,6 +316,24 @@
     function paint() {
       const left = Math.max(0, Math.round((until - Date.now()) / 1000));
       if (box) box.textContent = left ? 'ears open \u00b7 ' + left + 's' : 'called him \u00b7 answer on the way';
+      if (!left) clearInterval(wakeTimer);
+    }
+    paint();
+    wakeTimer = setInterval(paint, 1000);
+  }
+
+  function onConv(d) {
+    const box = document.getElementById('wakebar');
+    const until = (d.until || 0) * 1000;
+    const cap = (d.cap || 0) * 1000;
+    clearInterval(wakeTimer);
+    function paint() {
+      const now = Date.now();
+      const left = Math.max(0, Math.round((until - now) / 1000));
+      const capl = Math.max(0, Math.round((cap - now) / 1000));
+      if (box) box.textContent = left > 0
+        ? 'talking \u00b7 ' + Math.floor(capl / 60) + ':' + String(capl % 60).padStart(2, '0') + ' left \u00b7 just talk'
+        : 'say my name or tap Call to open me again';
       if (!left) clearInterval(wakeTimer);
     }
     paint();
