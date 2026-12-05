@@ -226,7 +226,27 @@
     client.on('close', () => { footState('closed'); });
   }
 
-  setInterval(() => { try { if (client && client.connected) client.publish(PING, '1', { qos: 0 }); } catch (e) {} }, 20000);
+  // Liveness watchdog: a qos1 ping must be acked by the broker. If the socket
+  // is half-open (phone slept, network dropped silently) mqtt.js can keep
+  // reporting connected=true while nothing reaches the room; this forces a
+  // fresh connect instead of a silent ghost.
+  let ackPending = false;
+  setInterval(() => {
+    if (!running || document.visibilityState !== 'visible') return;
+    if (!client || !client.connected) { connect(); return; }
+    if (ackPending) return;
+    ackPending = true;
+    let done = false;
+    let t = setTimeout(() => {
+      if (done) return; done = true; ackPending = false;
+      say('line went quiet, reconnecting...');
+      try { client.end(true); } catch (e) {} client = null;
+      if (running) connect();
+    }, 9000);
+    try {
+      client.publish(PING, '1', { qos: 1 }, () => { if (!done) { done = true; ackPending = false; clearTimeout(t); } });
+    } catch (e) { if (!done) { done = true; ackPending = false; clearTimeout(t); } }
+  }, 20000);
 
   function handleMsg(d) {
     if (d.type === 'Results') {
@@ -357,8 +377,14 @@
   window.addEventListener('online', nudge);
   document.addEventListener('visibilitychange', () => {
     note('vis');
-    if (!document.hidden) { nudge(); holdScreen(); }
+    if (!document.hidden) {
+      // Coming back to the page is exactly when the socket is most likely
+      // stale. Force a fresh connect instead of trusting client.connected.
+      if (running) connect();
+      holdScreen();
+    }
   });
+  window.addEventListener('pageshow', (e) => { if (running && e.persisted) connect(); });
 
   function stop(silent) {
     running = false;
