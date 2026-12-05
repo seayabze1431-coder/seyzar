@@ -375,14 +375,16 @@
     else connect();
   }
   window.addEventListener('online', nudge);
+  let hiddenSince = 0;
   document.addEventListener('visibilitychange', () => {
     note('vis');
-    if (!document.hidden) {
-      // Coming back to the page is exactly when the socket is most likely
-      // stale. Force a fresh connect instead of trusting client.connected.
-      if (running) connect();
-      holdScreen();
-    }
+    if (document.hidden) { hiddenSince = Date.now(); return; }
+    const away = hiddenSince ? Date.now() - hiddenSince : 0;
+    // Coming back after a real absence is when the socket is most likely
+    // stale. Force a fresh connect instead of trusting client.connected.
+    // Quick app-toggles (<8s) are left alone to avoid reconnect churn.
+    if (running && (!client || !client.connected || away > 8000)) connect();
+    holdScreen();
   });
   window.addEventListener('pageshow', (e) => { if (running && e.persisted) connect(); });
 
