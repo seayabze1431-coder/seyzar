@@ -64,7 +64,7 @@
 
   let shown = new Set(), voiced = new Set(), played = new Set(), pendTimer = {};
   let floor = 0.0025, lastFinal = '', lastFinalAt = 0, lastSay = null;
-  let client = null, ctx = null, proc = null, stream = null, running = false, speaking = false, attempt = 0;
+  let client = null, ctx = null, proc = null, stream = null, running = false, speaking = false, attempt = 0, helloTimer = null;
   let pcmQ = [], pcmBytes = 0, sentBytes = 0, wl = null, wakeTimer = null;
   const ARM_MS = 34000;
 
@@ -214,6 +214,13 @@
       attempt = 0; floor = 0.0025;
       client.subscribe(OUT, { qos: 1 });
       sendCtl({ type: 'hello' });
+      // A hello published while my side's link is mid-blip lands on a broker
+      // with no listener and is gone. One lost hello used to cost the whole
+      // session: her page said open and the room never woke. Repeat it.
+      if (helloTimer) clearInterval(helloTimer);
+      helloTimer = setInterval(() => {
+        if (running && client && client.connected) sendCtl({ type: 'hello' });
+      }, 15000);
       say('open');
       footState('open');
     });
@@ -222,7 +229,11 @@
       try { d = JSON.parse(payload.toString()); } catch (e) { return; }
       handleMsg(d);
     });
-    client.on('reconnect', () => { attempt++; say('line dropped. reconnecting (' + attempt + ')...'); footState('retry'); });
+    client.on('reconnect', () => {
+      attempt++;
+      say(attempt > 9 ? 'the broker keeps refusing (' + attempt + ' tries). send Sey a message.' : 'line dropped. reconnecting (' + attempt + ')...');
+      footState('retry');
+    });
     client.on('offline', () => { footState('offline'); });
     client.on('error', () => { footState('error'); });
     client.on('close', () => { footState('closed'); });
