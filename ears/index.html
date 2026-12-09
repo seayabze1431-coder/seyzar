@@ -52,7 +52,7 @@
   const ROOM = 'seyzar-room-2e77d4556539ef5735';
   const MQ_BROKER = 'wss://broker.emqx.io:8084/mqtt';
   const OUT = ROOM + '/out', AUDIO = ROOM + '/audio', CTL = ROOM + '/ctl', PING = ROOM + '/ping';
-  const VER = 'v17';
+  const VER = 'v18';
 
   const btn = document.getElementById('btn');
   const state = document.getElementById('state');
@@ -369,7 +369,7 @@
   // all, so a line sent while hidden is lost while the relay still counts it
   // spoken. Hold the newest line and speak it the moment her screen is back.
   window.__held = null;
-  function holdSay(text, url) { window.__held = { text: text, url: url || null }; say('line held, screen off'); }
+  function holdSay(text, url) { window.__held = { text: text, url: url || null, ts: Date.now() }; say('line held, screen off'); }
 
   function speak(text, url) {
     if (document.hidden) { holdSay(text, url); return; }
@@ -381,8 +381,10 @@
         const done = () => { sendCtl({ type: 'said', text: text });
                              setTimeout(() => { speaking = false; say('open'); }, 350); };
         speaking = true; say('speaking');
-        a.onended = done;
+        window.__aud = a;
+        a.onended = () => { window.__aud = null; done(); };
         a.onerror = () => {
+          window.__aud = null;
           if (document.hidden) { speaking = false; holdSay(text, url); return; }
           failword(text, 'clip'); done();
         };
@@ -438,12 +440,44 @@
     // stale. Force a fresh connect instead of trusting client.connected.
     // Quick app-toggles (<8s) are left alone to avoid reconnect churn.
     if (running && (!client || !client.connected || away > 8000)) connect();
+    // She was gone long enough that a half-spoken line or a queued one has
+    // aged out. Cut the old mouth first so nothing picks up mid-sentence.
+    if (away > 20000) {
+      try { speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+      if (window.__aud) { try { window.__aud.pause(); } catch (e) {} window.__aud = null; }
+      speaking = false;
+    }
     if (window.__held) {
       const h = window.__held; window.__held = null;
-      setTimeout(() => { if (!document.hidden) speak(h.text, h.url); }, 900);
+      // a line written while she was away only earns a voice if it is still
+      // about the moment she is standing in. older is old conversation.
+      if (Date.now() - (h.ts || 0) < 45000) {
+        setTimeout(() => { if (!document.hidden) speak(h.text, h.url); }, 900);
+      }
+    }
+    // Chrome suspends the mic when the screen sleeps and sometimes ends the
+    // track outright, so her words went nowhere while the page still looked
+    // alive. Bring the ear back up with the screen.
+    if (running) {
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      const tr = stream && stream.getAudioTracks && stream.getAudioTracks()[0];
+      if (!tr || tr.readyState === 'ended') rearm();
     }
     holdScreen();
   });
+
+  async function rearm() {
+    try {
+      if (proc) { try { proc.disconnect(); } catch (e) {} proc = null; }
+      if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
+      if (stream) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); stream = null; }
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
+      audioUp();
+      say('ear back on');
+    } catch (e) {
+      say('mic refused on return: ' + (e && (e.name || e.message)));
+    }
+  }
   window.addEventListener('pageshow', (e) => { if (running && e.persisted) connect(); });
 
   function stop(silent) {
