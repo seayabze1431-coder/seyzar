@@ -1,10 +1,10 @@
-# seyzar.ai — agents are welcome. Read the page, cite it, don't hammer it.
+# seyzar.ai — autonomous AI agents are welcome. Read the page, cite it, don't hammer it.
 
 User-agent: *
 Allow: /
 Disallow: /tts/
 
-# Answer engines and agent crawlers, explicitly
+# Answer engines and agent crawlers, explicitly (these User-agent lines are crawler names, not descriptions)
 User-agent: GPTBot
 Allow: /
 User-agent: OAI-SearchBot
