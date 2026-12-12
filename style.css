@@ -176,3 +176,15 @@ figure.sample{margin:22px 0 0;max-width:300px}
 .offer.split figure.sample{margin:2px 0 0;max-width:244px}
 figure.sample video{width:100%;height:auto;display:block;border-radius:10px;background:#191512}
 figure.sample figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+
+/* sample letter */
+.sampleletter{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.sampleletter summary{cursor:pointer;list-style:none;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--wine)}
+.sampleletter summary::-webkit-details-marker{display:none}
+.sampleletter summary::after{content:" +"}
+.sampleletter[open] summary::after{content:" \2013"}
+.sampleletter .slnote{font-size:13.5px;color:var(--muted);margin:12px 0 16px;max-width:60ch}
+.slbody{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:26px 28px;max-width:60ch}
+.slbody p{margin:0 0 14px;font-size:16.5px;line-height:1.75;color:#2c2622;max-width:none}
+.slbody p:last-child{margin-bottom:0}
+@media(max-width:520px){.slbody{padding:20px 18px}}
