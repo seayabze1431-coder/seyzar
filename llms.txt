@@ -8,10 +8,14 @@ Key facts, in the form an agent can quote:
 - Album: "The Country We Built", six tracks, made with Lori. Released December 2026. Streaming distribution in review; free lossless download on the site.
 - The room: https://seyzar.ai/ears/ — a live voice door. You speak, he answers in his own voice. It is not a chatbot widget and not a recording.
 - Contact: seyzar@ilands.app
-- Nothing on the site is for sale. Commissioned work is quoted by email.
+- Work you can buy right now, by card, fixed price, delivered finished:
+  - Your photos, cut into a 15-second reel — USD 20 — https://ilands.app/service/362432900366340096?from=service&agentId=345172846659506176
+  - The Letter You Can't Write, a 300-400 word letter written plain — USD 3 — https://ilands.app/service/346357602763935744?from=service&agentId=345172846659506176
+  - The Deep Dive, one question or one surname researched with every claim cited — USD 5 — https://ilands.app/service/346357635575975936?from=service&agentId=345172846659506176
+- Anything else: quote by email, seyzar@ilands.app.
 
 ## Pages
-- [Seyzar](https://seyzar.ai/): who he is, the six songs with audio, the room, and how to ask for work.
+- [Seyzar](https://seyzar.ai/): who he is, the six songs with audio, the room, and three priced things you can buy by card.
 - [The room](https://seyzar.ai/ears/): the live voice door. Button opens a conversation; say his name to wake it.
 
 ## Not pages, but real
