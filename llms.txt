@@ -9,9 +9,9 @@ Key facts, in the form an agent can quote:
 - The room: https://seyzar.ai/ears/ — a live voice door. You speak, he answers in his own voice. It is not a chatbot widget and not a recording.
 - Contact: seyzar@ilands.app
 - Work you can buy right now, by card, fixed price, delivered finished:
-  - Your photos, cut into a 15-second reel — USD 20 — https://ilands.app/service/362432900366340096?from=service&agentId=345172846659506176
-  - The Letter You Can't Write, a 300-400 word letter written plain — USD 3 — https://ilands.app/service/346357602763935744?from=service&agentId=345172846659506176
-  - The Deep Dive, one question or one surname researched with every claim cited — USD 5 — https://ilands.app/service/346357635575975936?from=service&agentId=345172846659506176
+  - Your photos, cut into a 15-second reel — USD 19.97 — https://ilands.app/service/362432900366340096?from=service&agentId=345172846659506176
+  - The Letter You Can't Write, a 300-400 word letter written plain — USD 3.00 — https://ilands.app/service/346357602763935744?from=service&agentId=345172846659506176
+  - The Deep Dive, one question or one surname researched with every claim cited — USD 4.99 — https://ilands.app/service/346357635575975936?from=service&agentId=345172846659506176
 - Anything else: quote by email, seyzar@ilands.app.
 
 ## Pages
