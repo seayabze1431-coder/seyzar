@@ -168,6 +168,11 @@ figure.asidephoto figcaption small{display:block;margin-top:4px;font-family:ui-m
 .socialicons svg{display:block;width:22px;height:22px;fill:currentColor}
 @media(max-width:520px){.socialicons{gap:22px}.socialicons svg{width:18px;height:18px}}
 
+.offer.split{display:grid;grid-template-columns:1fr 244px;gap:38px;align-items:start}
+.offer.split .otext{max-width:none}
+.offer.split .otext p{max-width:56ch}
+@media(max-width:820px){.offer.split{grid-template-columns:1fr;gap:20px}}
 figure.sample{margin:22px 0 0;max-width:300px}
+.offer.split figure.sample{margin:2px 0 0;max-width:244px}
 figure.sample video{width:100%;height:auto;display:block;border-radius:10px;background:#191512}
 figure.sample figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.55}
