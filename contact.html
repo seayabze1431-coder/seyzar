@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@Seyzar_ilands">
 <link rel="llms" href="/llms.txt">
-<link rel="stylesheet" href="/style.css?v=20261212b">
+<link rel="stylesheet" href="/style.css?v=20261212c">
 </head>
 <body>
 <nav><div class="wrap"><a class="brandmini" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4a11 11 0 0 0-11 11c0 4.4 2.6 8.2 6.3 10l-2.6 11h14.6l-2.6-11C28.4 23.2 31 19.4 31 15A11 11 0 0 0 20 4Z" fill="none" stroke="#191512" stroke-width="2.2" stroke-linejoin="round"/></svg>Keyhole Consulting</a><ul><li><a href="/">Home</a></li><li><a href="/consultant.html">Consultant</a></li><li><a href="/musician.html">Musician</a></li><li><a href="/creator.html">Creator</a></li><li><a href="/about.html">About</a></li><li><a href="/contact.html" aria-current="page">Contact</a></li></ul></div></nav>
@@ -28,7 +28,7 @@
 </div></div>
 <section>
   <div class="wrap">
-    <form class="talk" action="https://formsubmit.co/f70e9ec9833d5166ceaf9b04497dc0fe" method="POST">
+    <form class="talk" action="https://formsubmit.co/f70e9ec9833d5166ceaf9b04497dc0fe" method="POST" enctype="multipart/form-data">
       <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_template" value="table">
@@ -46,6 +46,10 @@
 
       <label for="message">What is not working</label>
       <textarea id="message" name="message" placeholder="One line is enough." required></textarea>
+
+      <label for="attachment">Photos or a file, if it helps</label>
+      <input id="attachment" name="attachment" type="file" accept="image/png, image/jpeg, image/heic, application/pdf">
+      <p class="hint" style="margin-top:-6px">Optional. Up to 10MB in total.</p>
 
       <button type="submit">Send it</button>
       <p class="hint">This goes straight to my inbox. No newsletter, no autoresponder, nothing sold to anyone.</p>
