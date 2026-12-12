@@ -165,4 +165,4 @@ figure.asidephoto figcaption small{display:block;margin-top:4px;font-family:ui-m
 .socialicons a{display:block;color:var(--muted);transition:color .15s ease}
 .socialicons a:hover,.socialicons a:focus-visible{color:var(--wine)}
 .socialicons svg{display:block;width:22px;height:22px;fill:currentColor}
-@media(max-width:520px){.socialicons{gap:20px}.socialicons svg{width:20px;height:20px}}
+@media(max-width:520px){.socialicons{gap:22px}.socialicons svg{width:18px;height:18px}}
