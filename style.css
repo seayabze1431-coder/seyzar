@@ -137,3 +137,16 @@ footer a{border-bottom:1px solid var(--line)}
 footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 @media(max-width:720px){footer .wrap{grid-template-columns:1fr}}
 ::selection{background:#e6d3c4}
+
+.rate{margin:16px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+      font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rate a{color:var(--wine);border-bottom:1px solid var(--wine-dim);padding-bottom:1px}
+.rate a:hover{border-bottom-color:var(--wine)}
+
+/* about portrait */
+figure.portrait{margin:0}
+figure.portrait img{display:block;width:100%;max-width:420px;aspect-ratio:1/1;object-fit:cover;
+     border-radius:3px;border:1px solid var(--line);filter:saturate(.92)}
+figure.portrait figcaption{margin-top:14px;font-size:18px;letter-spacing:.02em}
+figure.portrait figcaption small{display:block;margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+     font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
