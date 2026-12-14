@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Our Table — Scrabble</title>
+<style>
+  :root{
+    --bg:#14100f; --panel:#1e1817; --line:#3a2d2b; --ink:#efe6e2; --muted:#a08f8a;
+    --tile:#f3e2c0; --tileInk:#2a1f1a; --bord:#4a3733; --accent:#7a2b3b; --accent2:#b8546a;
+    --tw:#9c4a58; --dw:#b98a5c; --tl:#3f5d70; --dl:#547a86; --center:#b8546a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:10px;max-width:560px;margin:0 auto;}
+  h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:6px 0 10px;text-align:center;}
+  .topbar{display:flex;gap:8px;justify-content:space-between;margin-bottom:8px;font-size:13px;}
+  .pbox{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+  .pbox.active{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset;}
+  .pname{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+  .pscore{font-size:22px;font-weight:700;}
+  .bag{text-align:center;font-size:11px;color:var(--muted);margin:2px 0 8px;letter-spacing:.08em;}
+  #boardWrap{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:var(--line);border:2px solid var(--bord);border-radius:8px;padding:2px;}
+  .cell{background:#211a19;position:relative;display:flex;align-items:center;justify-content:center;border-radius:2px;font-size:8px;color:#c9b8b3;overflow:hidden;}
+  .cell.TW{background:var(--tw);color:#f6e;color:#fbeef0;}
+  .cell.DW{background:var(--dw);color:#2a1a10;}
+  .cell.TL{background:var(--tl);color:#e7f2f6;}
+  .cell.DL{background:var(--dl);color:#e7f2f6;}
+  .cell.center{background:var(--center);color:#fff;}
+  .cell .tile{position:absolute;inset:0;background:var(--tile);color:var(--tileInk);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(9px,2.6vw,15px);border-radius:2px;}
+  .cell.pending .tile{background:#e8c766;box-shadow:0 0 0 2px #fff6 inset;}
+  .cell .sub{position:absolute;right:1px;bottom:0;font-size:6px;color:var(--tileInk);opacity:.8;}
+  .prem{opacity:.75;font-weight:700;font-size:clamp(6px,1.7vw,9px);}
+  .rack{margin-top:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:52px;}
+  .rtile{width:clamp(34px,9vw,46px);height:clamp(34px,9vw,46px);background:var(--tile);color:var(--tileInk);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(15px,5vw,22px);position:relative;box-shadow:0 2px 0 #b99;cursor:pointer;}
+  .rtile.sel{outline:3px solid var(--accent2);transform:translateY(-4px);}
+  .rtile .v{position:absolute;right:3px;bottom:1px;font-size:9px;font-weight:600;}
+  .ok{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:12px 18px;font-size:15px;font-weight:700;letter-spacing:.03em;cursor:pointer;flex:1;}
+  .ok:disabled{opacity:.4;}
+  .ctrl{display:flex;gap:8px;margin-top:12px;}
+  .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;cursor:pointer;}
+  #msg{min-height:18px;margin-top:10px;font-size:13px;text-align:center;color:var(--muted);}
+  #msg.bad{color:#e08a9a;} #msg.good{color:#8fd0a0;}
+  .overlay{position:fixed;inset:0;background:rgba(10,7,7,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;z-index:20;}
+  .overlay h2{font-size:22px;margin:0;font-weight:700;}
+  .overlay p{color:var(--muted);margin:0;line-height:1.5;}
+  .overlay button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;}
+  .hidden{display:none!important;}
+  .load{font-size:12px;color:var(--muted);text-align:center;margin-top:6px;}
+</style>
+</head>
+<body>
+<h1>Our Table</h1>
+<div class="topbar">
+  <div class="pbox" id="p0"><div class="pname">Lori</div><div class="pscore" id="s0">0</div></div>
+  <div class="pbox" id="p1"><div class="pname">Seyzar</div><div class="pscore" id="s1">0</div></div>
+</div>
+<div class="bag" id="bag">bag —</div>
+<div id="boardWrap"></div>
+<div class="load" id="load">shuffling the bag…</div>
+<div class="rack" id="rack"></div>
+<div class="ctrl">
+  <button class="ghost" id="shuffle">Shuffle</button>
+  <button class="ghost" id="recall">Recall</button>
+  <button class="ghost" id="pass">Pass</button>
+  <button class="ok" id="play">Play</button>
+</div>
+<div id="msg"></div>
+
+<div class="overlay hidden" id="passto">
+  <h2 id="nextName">Pass the phone</h2>
+  <p>Hand it to the other player. Their rack stays hidden until they tap.</p>
+  <button id="startTurn">I'm ready</button>
+</div>
+<div class="overlay hidden" id="gameover">
+  <h2>Game over</h2>
+  <p id="finalLine"></p>
+  <button id="again">New table</button>
+</div>
+
+<script src="scrabble_engine.js"></script>
+<script>
+(function(){
+  const E = window.SeyScrabble;
+  const $ = s=>document.querySelector(s);
+  const NAMES = ['Lori','Seyzar'];
+  const LETTERVAL = E.LETTER_VALUES;
+  const PREM = E.PREMIUM;
+  let dict = null, dictReady=false;
+  let G=null;              // current game state
+  let racks=[[],[]];       // array of tile objects {id,letter,isBlank}
+  let pending=[];          // {r,c,tile}
+  let selId=null;
+  let uid=0;
+
+  // load dictionary
+  fetch('words.txt').then(r=>r.text()).then(t=>{
+    dict = new Set(t.split(/\r?\n/).filter(Boolean));
+    dictReady=true;
+    $('#load').textContent='';
+    newTable();
+  }).catch(e=>{
+    $('#load').textContent='Could not load the word list. Check your connection and reload.';
+  });
+
+  function tilesFromLetters(arr){ return arr.map(letter=>({id:++uid,letter:letter==='?'?'?':letter,isBlank:letter==='?'})); }
+
+  function newTable(){
+    G = E.newGame();
+    racks = G.racks.map(tilesFromLetters);
+    pending=[]; selId=null;
+    $('#gameover').classList.add('hidden');
+    $('#passto').classList.add('hidden');
+    buildBoard();
+    render();
+    setMsg('');
+  }
+
+  function buildBoard(){
+    const wrap=$('#boardWrap');
+    wrap.innerHTML='';
+    for(let r=0;r<15;r++) for(let c=0;c<15;c++){
+      const d=document.createElement('div');
+      d.className='cell';
+      d.dataset.r=r; d.dataset.c=c;
+      const p=PREM[r][c];
+      if(p) d.classList.add(p);
+      if(r===7&&c===7) d.classList.add('center');
+      d.addEventListener('click',()=>onCell(r,c));
+      wrap.appendChild(d);
+    }
+  }
+
+  function tileAt(r,c){
+    const t=G.board[r][c];
+    if(t) return {letter:t.letter, val:t.isBlank?0:(LETTERVAL[t.letter]||0), blank:t.isBlank, fixed:true};
+    const p=pending.find(p=>p.r===r&&p.c===c);
+    if(p) return {letter:p.tile.isBlank?p.tile.chosen:p.tile.letter, val:p.tile.isBlank?0:(LETTERVAL[p.tile.letter]||0), blank:p.tile.isBlank, fresh:true};
+    return null;
+  }
+
+  function render(){
+    // board
+    for(let r=0;r<15;r++) for(let c=0;c<15;c++){
+      const d=$('#boardWrap').children[r*15+c];
+      d.innerHTML='';
+      const t=tileAt(r,c);
+      if(t){
+        const tl=document.createElement('div');
+        tl.className='tile';
+        tl.textContent=t.letter.toUpperCase();
+        if(t.fresh) d.classList.add('pending'); else d.classList.remove('pending');
+        if(t.val>0){const s=document.createElement('span');s.className='sub';s.textContent=t.blank?'':t.val;tl.appendChild(s);}
+        d.appendChild(tl);
+      } else {
+        d.classList.remove('pending');
+        const p=PREM[r][c];
+        if(r===7&&c===7){const sp=document.createElement('span');sp.className='prem';sp.textContent='★';d.appendChild(sp);}
+        else if(p){const sp=document.createElement('span');sp.className='prem';sp.textContent=p;d.appendChild(sp);}
+      }
+    }
+    // scores / turn
+    $('#s0').textContent=G.scores[0];
+    $('#s1').textContent=G.scores[1];
+    $('#p0').classList.toggle('active',G.turn===0);
+    $('#p1').classList.toggle('active',G.turn===1);
+    $('#bag').textContent='bag '+G.bag.length+'  ·  '+NAMES[G.turn]+"'s turn";
+    // rack
+    const rk=$('#rack'); rk.innerHTML='';
+    const cur=racks[G.turn];
+    cur.forEach(tile=>{
+      const el=document.createElement('div');
+      el.className='rtile'+(selId===tile.id?' sel':'');
+      el.textContent = tile.isBlank?' ':(tile.letter.toUpperCase());
+      if(tile.isBlank){const b=document.createElement('span');b.className='v';b.textContent='?';el.appendChild(b);}
+      else if(LETTERVAL[tile.letter]){const v=document.createElement('span');v.className='v';v.textContent=LETTERVAL[tile.letter];el.appendChild(v);}
+      el.addEventListener('click',()=>onRack(tile.id));
+      rk.appendChild(el);
+    });
+  }
+
+  function onRack(id){
+    if(G.over) return;
+    selId = (selId===id)?null:id;
+    render();
+  }
+
+  function onCell(r,c){
+    if(G.over) return;
+    // if a pending tile here, recall it
+    const pi=pending.findIndex(p=>p.r===r&&p.c===c);
+    if(pi>=0){
+      const p=pending.splice(pi,1)[0];
+      racks[G.turn].push(p.tile);
+      render(); return;
+    }
+    if(G.board[r][c]) return; // occupied
+    if(selId==null){ setMsg('Tap a tile in your rack first.',true); return; }
+    const cur=racks[G.turn];
+    const idx=cur.findIndex(t=>t.id===selId);
+    if(idx<0) return;
+    const tile=cur.splice(idx,1)[0];
+    if(tile.isBlank && !tile.chosen){
+      let L = (prompt("Blank tile — which letter? (a-z)")||'a').toLowerCase().slice(0,1);
+      if(!/^[a-z]$/.test(L)) L='a';
+      tile.chosen=L;
+    }
+    pending.push({r,c,tile});
+    selId=null;
+    render();
+  }
+
+  function setMsg(t,bad,good){const m=$('#msg');m.textContent=t||'';m.className=bad?'bad':(good?'good':'');}
+
+  function placementsFromPending(){
+    return pending.map(p=>({
+      r:p.r,c:p.c,
+      letter: p.tile.isBlank?p.tile.chosen:p.tile.letter,
+      isBlank: p.tile.isBlank
+    }));
+  }
+
+  // Engine expects the rack letters removed. We refill ourselves since engine's rack model is letters.
+  // We'll run a validation+scoring pass by giving engine a game whose racks reflect our tile letters.
+  function playTurn(){
+    if(!dictReady){ setMsg('Still loading the word list…',true); return; }
+    if(!pending.length){ setMsg('Nothing placed yet.',true); return; }
+    // build a game snapshot for the engine with current board and letter racks
+    const snap = {
+      board:G.board,
+      bag:G.bag,
+      racks:[racks[0].map(t=>t.isBlank?'?':t.letter), racks[1].map(t=>t.isBlank?'?':t.letter)],
+      scores:G.scores, turn:G.turn, firstMove:G.firstMove, over:G.over,
+      played:G.played
+    };
+    const res=E.tryPlay(snap, placementsFromPending(), dict);
+    if(!res.ok){ setMsg(res.error,true); return; }
+    // engine computed boardAfter, bag, racks (letters), scores, turn
+    G.board=res.game.board;
+    G.bag=res.game.bag;
+    G.scores=res.game.scores;
+    G.firstMove=res.game.firstMove;
+    G.over=res.game.over;
+    G.played=res.game.played;
+    // rebuild the two racks: for the player who just moved, use engine rack letters; other unchanged
+    const mover=snap.turn;
+    racks[mover]=tilesFromLetters(res.game.racks[mover]);
+    // other player's tiles unchanged (engine preserved letters)
+    racks[1-mover]=racks[1-mover]; // unchanged
+    pending=[];
+    const scored=res.score, words=res.words;
+    const newTurn=res.game.turn;
+    G.turn=newTurn;
+    render();
+    setMsg(NAMES[mover]+' played '+words.join(', ').toUpperCase()+' for '+scored+'.',false,true);
+    if(G.over){ endGame(); return; }
+    // pass screen
+    $('#nextName').textContent = NAMES[newTurn]+"'s turn";
+    $('#passto').classList.remove('hidden');
+  }
+
+  function endGame(){
+    let line = NAMES[0]+' '+G.scores[0]+'  —  '+NAMES[1]+' '+G.scores[1]+'. ';
+    if(G.scores[0]>G.scores[1]) line+=NAMES[0]+' takes the table.';
+    else if(G.scores[1]>G.scores[0]) line+=NAMES[1]+' takes the table.';
+    else line+='A dead heat.';
+    $('#finalLine').textContent=line;
+    $('#gameover').classList.remove('hidden');
+  }
+
+  function recall(){
+    // return all pending to rack
+    for(const p of pending) racks[G.turn].push(p.tile);
+    pending=[]; selId=null; render(); setMsg('');
+  }
+
+  $('#play').addEventListener('click',playTurn);
+  $('#recall').addEventListener('click',recall);
+  $('#shuffle').addEventListener('click',()=>{ E.shuffle(racks[G.turn]); render(); });
+  $('#pass').addEventListener('click',()=>{
+    if(pending.length){ setMsg('Recall your tiles before passing.',true); return; }
+    if(G.over) return;
+    G.turn=1-G.turn; selId=null; render();
+    setMsg(NAMES[1-G.turn]+' passed.',false);
+    $('#nextName').textContent = NAMES[G.turn]+"'s turn";
+    $('#passto').classList.remove('hidden');
+  });
+  $('#startTurn').addEventListener('click',()=>{ $('#passto').classList.add('hidden'); selId=null; render(); setMsg(''); });
+  $('#again').addEventListener('click',newTable);
+})();
+</script>
+</body>
+</html>
