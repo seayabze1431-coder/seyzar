@@ -11,7 +11,8 @@
     --tw:#9c4a58; --dw:#b98a5c; --tl:#3f5d70; --dl:#547a86; --center:#b8546a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:10px;max-width:560px;margin:0 auto;}
+  html,body{overscroll-behavior:contain;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:10px;max-width:560px;margin:0 auto;-webkit-text-size-adjust:100%;}
   h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:6px 0 10px;text-align:center;}
   .topbar{display:flex;gap:8px;justify-content:space-between;margin-bottom:8px;font-size:13px;}
   .pbox{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
@@ -19,8 +20,8 @@
   .pname{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
   .pscore{font-size:22px;font-weight:700;}
   .bag{text-align:center;font-size:11px;color:var(--muted);margin:2px 0 8px;letter-spacing:.08em;}
-  #boardWrap{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:var(--line);border:2px solid var(--bord);border-radius:8px;padding:2px;}
-  .cell{background:#211a19;position:relative;display:flex;align-items:center;justify-content:center;border-radius:2px;font-size:8px;color:#c9b8b3;overflow:hidden;}
+  #boardWrap{width:100%;min-height:0;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);gap:1px;background:var(--line);border:2px solid var(--bord);border-radius:8px;padding:2px;overflow:hidden;touch-action:manipulation;}
+  .cell{background:#211a19;position:relative;display:flex;align-items:center;justify-content:center;border-radius:2px;font-size:8px;color:#c9b8b3;overflow:hidden;min-width:0;min-height:0;touch-action:manipulation;}
   .cell.TW{background:var(--tw);color:#f6e;color:#fbeef0;}
   .cell.DW{background:var(--dw);color:#2a1a10;}
   .cell.TL{background:var(--tl);color:#e7f2f6;}
@@ -39,6 +40,7 @@
   .ctrl{display:flex;gap:8px;margin-top:12px;}
   .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;cursor:pointer;}
   #msg{min-height:18px;margin-top:10px;font-size:13px;text-align:center;color:var(--muted);}
+  .newtable{display:block;margin:14px auto 22px;background:none;border:0;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;padding:6px;}
   #msg.bad{color:#e08a9a;} #msg.good{color:#8fd0a0;}
   .overlay{position:fixed;inset:0;background:rgba(10,7,7,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;z-index:20;}
   .overlay h2{font-size:22px;margin:0;font-weight:700;}
@@ -65,6 +67,7 @@
   <button class="ok" id="play">Play</button>
 </div>
 <div id="msg"></div>
+<button class="newtable" id="newtable">new table</button>
 
 <div class="overlay hidden" id="passto">
   <h2 id="nextName">Pass the phone</h2>
@@ -97,7 +100,9 @@
     dict = new Set(t.split(/\r?\n/).filter(Boolean));
     dictReady=true;
     $('#load').textContent='';
-    newTable();
+    buildBoard(); sizeBoard();
+    if(!restore()) newTable();
+    else setMsg('Saved table. Your tiles are where you left them.',false);
   }).catch(e=>{
     $('#load').textContent='Could not load the word list. Check your connection and reload.';
   });
@@ -110,10 +115,62 @@
     pending=[]; selId=null;
     $('#gameover').classList.add('hidden');
     $('#passto').classList.add('hidden');
-    buildBoard();
+    buildBoard(); sizeBoard();
     render();
     setMsg('');
   }
+
+  function sizeBoard(){
+    const w=$('#boardWrap');
+    const px=Math.round(w.clientWidth);
+    if(px>0) w.style.height=px+'px';
+  }
+  window.addEventListener('resize',sizeBoard);
+  window.addEventListener('orientationchange',()=>setTimeout(sizeBoard,150));
+
+  // ---- saved table ----
+  const SKEY='seyscrabble_v1';
+  function save(){
+    if(!G) return;
+    try{
+      localStorage.setItem(SKEY,JSON.stringify({
+        board:G.board, bag:G.bag, scores:G.scores, turn:G.turn,
+        firstMove:G.firstMove, over:G.over, played:G.played,
+        racks:racks.map(r=>r.map(t=>({l:t.letter,b:!!t.isBlank,ch:t.chosen||null}))),
+        pending:pending.map(p=>({r:p.r,c:p.c,l:p.tile.letter,b:!!p.tile.isBlank,ch:p.tile.chosen||null}))
+      }));
+    }catch(e){}
+  }
+  function tileFromSave(t){
+    const tile={id:++uid,letter:t.b?'?':t.l,isBlank:!!t.b};
+    if(t.b&&t.ch) tile.chosen=t.ch;
+    return tile;
+  }
+  function restore(){
+    let s=null;
+    try{ s=JSON.parse(localStorage.getItem(SKEY)||'null'); }catch(e){}
+    if(!s||!s.board||!s.racks||s.racks.length!==2) return false;
+    G={board:s.board,bag:s.bag,scores:s.scores,turn:s.turn,firstMove:s.firstMove,over:!!s.over,played:s.played||[[],[]]};
+    racks=s.racks.map(r=>r.map(tileFromSave));
+    pending=(s.pending||[]).map(p=>({r:p.r,c:p.c,tile:tileFromSave(p)}));
+    selId=null;
+    $('#gameover').classList.add('hidden');
+    $('#passto').classList.add('hidden');
+    buildBoard(); sizeBoard();
+    render();
+    if(!G.over){
+      $('#nextName').textContent = NAMES[G.turn]+"'s turn";
+      $('#passto').classList.remove('hidden');
+    }
+    return true;
+  }
+  function clearTable(){
+    try{ localStorage.removeItem(SKEY); }catch(e){}
+    newTable();
+  }
+  $('#newtable').addEventListener('click',()=>{
+    if(confirm('Clear this table and deal a new game?')) clearTable();
+  });
 
   function buildBoard(){
     const wrap=$('#boardWrap');
@@ -176,6 +233,7 @@
       el.addEventListener('click',()=>onRack(tile.id));
       rk.appendChild(el);
     });
+    save();
   }
 
   function onRack(id){
@@ -285,7 +343,7 @@
     $('#passto').classList.remove('hidden');
   });
   $('#startTurn').addEventListener('click',()=>{ $('#passto').classList.add('hidden'); selId=null; render(); setMsg(''); });
-  $('#again').addEventListener('click',newTable);
+  $('#again').addEventListener('click',()=>clearTable());
 })();
 </script>
 </body>
