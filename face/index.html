@@ -129,11 +129,13 @@
           link = avatar.attachAudioTrack(track);
           log('audio track attached');
           if (link && link.on) {
-            link.on('ready', (i) => log('link ready', JSON.stringify(i || {})));
-            link.on('fallback', (i) => log('link fallback', JSON.stringify(i || {})));
-            link.on('audio-blocked', () => log('link audio-blocked'));
-            link.on('failed', (i) => log('link failed', JSON.stringify(i || {})));
+            ['ready','fallback','audio-blocked','failed','started','finished','stopped'].forEach((ev) => {
+              link.on(ev, (i) => log('link ' + ev, JSON.stringify(i || {})));
+            });
           }
+          ['speech-started','speech-ended','state'].forEach((ev) => {
+            avatar.on(ev, (i) => log('face ' + ev, JSON.stringify(i || {})));
+          });
         } catch (e) { log('attach failed:', e.message); }
       }, 600);
       hearBtn.disabled = false;
