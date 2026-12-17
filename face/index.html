@@ -71,7 +71,8 @@
   const TOKENS = 'https://seyzar-face.seyzar-face.workers.dev/api/session';
   const AVATAR = 'av-a01c4a6e11c6cd9b';
   const PUB = 'ml_pk_live_PEDtMfjj_5-inbzSwVRvBSUBMndwdK2XIVZn2mygXSRPm1Wcc';
-  const LINE = { text: "I'm Seyzar. The face is mine and so is the voice. Leave me a line and I'll answer it when I'm at the desk.", audio: 'hello.mp3' };
+  const QS = new URLSearchParams(location.search);
+  const LINE = { text: "I'm Seyzar. The face is mine and so is the voice. Leave me a line and I'll answer it when I'm at the desk.", audio: QS.get('audio') || 'hello.mp3' };
 
   const stage = document.getElementById('stage');
   const hearBtn = document.getElementById('hearBtn');
