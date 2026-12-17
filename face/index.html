@@ -111,11 +111,16 @@
         publishableKey: PUB,
         sessionToken,
         audio: 'track',
+        conversation: { language: 'en', responseStyle: 'concise', idleTimeout: 120 },
         captions: 'off',
         appearance: 'seamless',
         newSession: true,
       });
-      avatar.on('ready', () => { log('face ready'); hearBtn.disabled = false; });
+      avatar.on('ready', () => {
+        log('face ready');
+        try { avatar.setLanguage('en'); log('language set en'); } catch (e) { log('setLanguage failed:', e.message); }
+        hearBtn.disabled = false;
+      });
       avatar.on('visual-ready', () => log('face visual-ready'));
       avatar.on('error', (m, d) => log('face error', JSON.stringify(d || m)));
       avatar.on('status', (s) => log('status', typeof s === 'string' ? s : JSON.stringify(s)));
