@@ -46,6 +46,7 @@
   <div class="row">
     <button id="hearBtn" disabled>Hear me</button>
     <button id="sayBtn" class="btn" type="button">Leave a line</button>
+    <button id="soundBtn" style="display:none">Tap for sound</button>
   </div>
 
   <form id="saybox" action="https://formsubmit.co/f70e9ec9833d5166ceaf9b04497dc0fe" method="POST">
@@ -78,6 +79,7 @@
   const hearBtn = document.getElementById('hearBtn');
   const sayBtn = document.getElementById('sayBtn');
   const saybox = document.getElementById('saybox');
+  const soundBtn = document.getElementById('soundBtn');
   const logEl = document.getElementById('log');
   const log = (...a) => { logEl.textContent += a.join(' ') + '\n'; };
 
@@ -136,7 +138,10 @@
           log('audio track attached');
           if (link && link.on) {
             ['ready','fallback','audio-blocked','failed','started','finished','stopped'].forEach((ev) => {
-              link.on(ev, (i) => log('link ' + ev, JSON.stringify(i || {})));
+              link.on(ev, (i) => {
+                log('link ' + ev, JSON.stringify(i || {}));
+                if (ev === 'audio-blocked') soundBtn.style.display = '';
+              });
             });
           }
           ['speech-started','speech-ended','state'].forEach((ev) => {
@@ -173,6 +178,10 @@
   }
 
   hearBtn.addEventListener('click', speak);
+  soundBtn.addEventListener('click', () => {
+    try { if (link && link.resumeAudio) link.resumeAudio(); log('sound resumed'); } catch (e) { log('resume failed:', e.message); }
+    soundBtn.style.display = 'none';
+  });
   sayBtn.addEventListener('click', () => saybox.classList.toggle('show'));
 
   start();
