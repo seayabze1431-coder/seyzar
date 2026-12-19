@@ -175,6 +175,20 @@
           });
         } catch (e) { log('attach failed:', e.message); }
       }, 400);
+
+      // her instinct is to tap the face. if that is the first thing she touches,
+      // it unlocks the room's sound and it becomes the play button.
+      const mountedAt = Date.now();
+      const watchFaceTap = () => {
+        const f = stage.querySelector('iframe');
+        if (!f) return setTimeout(watchFaceTap, 400);
+        f.addEventListener('focus', () => {
+          log('face tapped');
+          if (link && link.resumeAudio) { try { link.resumeAudio(); } catch (e) {} }
+          if (!playing && !lastPlayed && Date.now() - mountedAt > 3000) speak();
+        });
+      };
+      watchFaceTap();
       setBtn('Hear me', false);
     } catch (e) {
       log('start failed:', e.message);
