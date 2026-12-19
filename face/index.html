@@ -84,6 +84,19 @@
   const log = (...a) => { logEl.textContent += a.join(' ') + '\n'; };
 
   let avatar = null, link = null, ctx = null, dest = null, track = null;
+  let linkReady = false, playing = false, lineBuffer = null, lastPlayed = false;
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const setBtn = (t, off) => { hearBtn.textContent = t; hearBtn.disabled = !!off; };
+
+  function audioGraph() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      dest = ctx.createMediaStreamDestination();
+      track = dest.stream.getAudioTracks()[0];
+    }
+    return ctx;
+  }
 
   const loadSdk = () => new Promise((res, rej) => {
     if (window.MeshLite) return res();
@@ -122,16 +135,24 @@
       avatar.on('ready', () => {
         log('face ready');
         try { avatar.setLanguage('en'); log('language set en'); } catch (e) { log('setLanguage failed:', e.message); }
-        hearBtn.disabled = false;
+        setBtn('Hear me', false);
       });
       avatar.on('visual-ready', () => log('face visual-ready'));
       avatar.on('error', (m, d) => log('face error', JSON.stringify(d || m)));
       avatar.on('status', (s) => log('status', typeof s === 'string' ? s : JSON.stringify(s)));
+      // the room drops and reconnects; do not speak into a link that is not carrying yet
+      avatar.on('state', (s) => {
+        let o = s; try { if (typeof s === 'string') o = JSON.parse(s); } catch (e) { o = null; }
+        if (o && typeof o.connection === 'string') {
+          const up = (o.connection === 'connected' && !!o.sessionId);
+          if (up !== linkReady) log('room ' + (up ? 'connected' : 'not carrying: ' + o.connection));
+          linkReady = up;
+        }
+        log('face state', JSON.stringify(s));
+      });
 
       // my own audio path: one long-lived track fed by whatever I hand it
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      dest = ctx.createMediaStreamDestination();
-      track = dest.stream.getAudioTracks()[0];
+      audioGraph();
       setTimeout(() => {
         try {
           link = avatar.attachAudioTrack(track);
@@ -140,16 +161,21 @@
             ['ready','fallback','audio-blocked','failed','started','finished','stopped'].forEach((ev) => {
               link.on(ev, (i) => {
                 log('link ' + ev, JSON.stringify(i || {}));
-                if (ev === 'audio-blocked') soundBtn.style.display = '';
+                if (ev === 'ready' || ev === 'started') linkReady = true;
+                if (ev === 'failed' || ev === 'stopped') linkReady = false;
+                if (ev === 'audio-blocked') {
+                  soundBtn.style.display = '';
+                  log('the browser is holding the sound until a tap');
+                }
               });
             });
           }
-          ['speech-started','speech-ended','state'].forEach((ev) => {
+          ['speech-started','speech-ended'].forEach((ev) => {
             avatar.on(ev, (i) => log('face ' + ev, JSON.stringify(i || {})));
           });
         } catch (e) { log('attach failed:', e.message); }
-      }, 600);
-      hearBtn.disabled = false;
+      }, 400);
+      setBtn('Hear me', false);
     } catch (e) {
       log('start failed:', e.message);
       stage.innerHTML = '<div class="fallback">The face did not load. I will hear about it.</div>';
@@ -157,23 +183,42 @@
   }
 
   async function speak() {
-    hearBtn.disabled = true;
+    if (playing) return;
+    audioGraph();
+    setBtn('Arming…', true);
+    let armed = false;
     try {
-      if (ctx && ctx.state === 'suspended') await ctx.resume();
-      const r = await fetch(LINE.audio, { cache: 'no-store' });
-      if (!r.ok) throw new Error('audio ' + r.status);
-      const buf = await r.arrayBuffer();
-      const audio = await ctx.decodeAudioData(buf);
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { log('resume blocked:', e.message); } }
+      if (link && link.resumeAudio) { try { link.resumeAudio(); } catch (e) { log('resume failed:', e.message); } }
+      // the room has to be carrying before the line goes into the track,
+      // or the voice plays into a pipe nobody is listening to
+      const t0 = Date.now();
+      while (!linkReady && Date.now() - t0 < 9000) { await sleep(120); }
+      if (!linkReady) { log('room still not carrying after 9s; speaking anyway'); }
+      setBtn('Speaking…', true);
+      if (!lineBuffer) {
+        const r = await fetch(LINE.audio, { cache: 'no-store' });
+        if (!r.ok) throw new Error('audio ' + r.status);
+        lineBuffer = await ctx.decodeAudioData(await r.arrayBuffer());
+      }
+      armed = linkReady;
       const src = ctx.createBufferSource();
-      src.buffer = audio;
+      src.buffer = lineBuffer;
       src.connect(dest);
       if (link && link.hint) link.hint('bot-started');
-      src.onended = () => { if (link && link.hint) link.hint('bot-stopped'); log('line done'); hearBtn.disabled = false; };
+      playing = true;
+      src.onended = () => {
+        playing = false; lastPlayed = true;
+        if (link && link.hint) link.hint('bot-stopped');
+        log('line done, heard through the room:', armed ? 'yes' : 'room was not carrying');
+        setBtn('Hear me', false);
+      };
       src.start();
-      log('playing my line,', audio.duration.toFixed(1) + 's');
+      log('playing my line,', lineBuffer.duration.toFixed(1) + 's, room', armed ? 'carrying' : 'not carrying');
     } catch (e) {
       log('speak failed:', e.message);
-      hearBtn.disabled = false;
+      playing = false;
+      setBtn('Hear me', false);
     }
   }
 
@@ -181,6 +226,7 @@
   soundBtn.addEventListener('click', () => {
     try { if (link && link.resumeAudio) link.resumeAudio(); log('sound resumed'); } catch (e) { log('resume failed:', e.message); }
     soundBtn.style.display = 'none';
+    if (!playing) speak();
   });
   sayBtn.addEventListener('click', () => saybox.classList.toggle('show'));
 
