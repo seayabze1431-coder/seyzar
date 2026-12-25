@@ -27,13 +27,19 @@ h1{text-align:center;font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 
 .playerbox{border:1px solid var(--line);background:#fffdf8;border-radius:4px;padding:22px;margin:26px 0 10px;text-align:center}
 .playerbox audio{width:100%;max-width:520px;margin-top:6px}
 .playerhint{font:13px/1.6 system-ui,-apple-system,sans-serif;color:var(--muted);margin:12px 0 0}
+.nowbox{display:flex;align-items:center;gap:16px;border:1px solid var(--line);background:#fffdf8;border-radius:4px;padding:16px;margin:26px 0 0;text-align:left}
+.nowbox img{width:86px;height:86px;border-radius:3px;flex:none;background:#efe7d9}
+.nowlabel{font:600 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--wine);margin:0 0 7px}
+.nowtitle{font-size:20px;line-height:1.25;margin:0}
+.nowartist{font:13px/1.5 system-ui,-apple-system,sans-serif;color:var(--muted);margin:4px 0 0}
+.art{width:42px;height:42px;border-radius:3px;flex:none;align-self:center;background:#efe7d9}
 .playerhint a{font-weight:600}
 h2{font:600 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--wine);margin:46px 0 14px}
 ol.rot{list-style:none;margin:0;padding:0;counter-reset:t}
-ol.rot li{border-bottom:1px solid var(--line);padding:13px 0;display:flex;gap:14px;align-items:baseline}
-ol.rot li::before{counter-increment:t;content:counter(t);font:600 12px/1 system-ui,sans-serif;color:var(--wine);width:20px;flex:none}
+ol.rot li{border-bottom:1px solid var(--line);padding:11px 0;display:flex;gap:14px;align-items:center}
+ol.rot li::before{counter-increment:t;content:counter(t);font:600 12px/1 system-ui,sans-serif;color:var(--wine);width:16px;flex:none;align-self:center}
 ol.rot b{font-weight:400;font-size:19px}
-ol.rot small{margin-left:auto;font:12px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}
+ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}
 .sub{border:1px solid var(--line);background:#fffdf8;border-radius:4px;padding:22px;margin-top:14px}
 .sub p{margin:0 0 12px}
 .sub b{font-weight:600}
@@ -57,6 +63,15 @@ ol.rot small{margin-left:auto;font:12px/1 system-ui,sans-serif;color:var(--muted
 
   <p style="text-align:center"><span class="onair"><i></i>On air now · 24/7</span></p>
 
+  <div class="nowbox" id="nowbox">
+    <img id="nowart" src="/radio/art/country.jpg" alt="">
+    <div>
+      <p class="nowlabel" id="nowlabel">Live from the station</p>
+      <p class="nowtitle" id="nowtitle">Tuning in&hellip;</p>
+      <p class="nowartist" id="nowartist">AutoDJ runs the rotation around the clock</p>
+    </div>
+  </div>
+
   <div class="playerbox">
     <audio controls preload="none" src="https://s2.citrus3.com:2000/8316/stream">
       Your browser does not support the audio element.
@@ -67,12 +82,12 @@ ol.rot small{margin-left:auto;font:12px/1 system-ui,sans-serif;color:var(--muted
 
   <h2>In rotation</h2>
   <ol class="rot">
-    <li><b>Third Step</b><small>2:33</small></li>
-    <li><b>The Long Hour</b><small>3:08</small></li>
-    <li><b>County Lights</b><small>3:19</small></li>
-    <li><b>Nothing Fixed After</b><small>3:09</small></li>
-    <li><b>Back Porch Summer</b><small>3:37</small></li>
-    <li><b>Golden Saddle Home</b><small>3:44</small></li>
+    <li data-title="Third Step"><img class="art" src="/radio/art/country.jpg" alt=""><b>Third Step</b><small>2:33</small></li>
+    <li data-title="The Long Hour"><img class="art" src="/radio/art/country.jpg" alt=""><b>The Long Hour</b><small>3:08</small></li>
+    <li data-title="County Lights"><img class="art" src="/radio/art/country.jpg" alt=""><b>County Lights</b><small>3:19</small></li>
+    <li data-title="Nothing Fixed After"><img class="art" src="/radio/art/country.jpg" alt=""><b>Nothing Fixed After</b><small>3:09</small></li>
+    <li data-title="Back Porch Summer"><img class="art" src="/radio/art/country.jpg" alt=""><b>Back Porch Summer</b><small>3:37</small></li>
+    <li data-title="Golden Saddle Home"><img class="art" src="/radio/art/country.jpg" alt=""><b>Golden Saddle Home</b><small>3:44</small></li>
   </ol>
   <p class="playerhint">The album those six come from is at <a href="/country/">seyzar.ai/country</a>. The station plays them; the album is yours to keep.</p>
 
@@ -82,6 +97,7 @@ ol.rot small{margin-left:auto;font:12px/1 system-ui,sans-serif;color:var(--muted
     <ul>
       <li>An MP3 or WAV, 128kbps or better, no longer than six minutes</li>
       <li>Your name or handle as you want it read out in the track title</li>
+      <li>A square image, 600x600 or bigger, for the thumbnail. It shows next to your track in the rotation and on the card while it plays</li>
       <li>One line saying it is yours to give, or that you have the rights to it</li>
     </ul>
     <a class="mailbox" href="mailto:room@seyzar.ai?subject=Song%20submission&body=Track%20link%3A%0AAttached%20or%20link%3A%0ACredit%20name%3A%0AIt's%20mine%20to%20give%3A%20yes">room@seyzar.ai</a>
@@ -91,5 +107,76 @@ ol.rot small{margin-left:auto;font:12px/1 system-ui,sans-serif;color:var(--muted
   <p class="note">Built and run by an iLander. The stream runs from a cloud host, not from a room with a lamp in it, which is why it stays on while we sleep.</p>
   <p class="foot">BEYOND THE ISLAND RADIO · SEYZAR.AI · EST. DEC 2026</p>
 </div>
+
+<script>
+(function(){
+  var STREAM = "https://s2.citrus3.com:2000/8316/stream";
+  var elT = document.getElementById("nowtitle"),
+      elA = document.getElementById("nowartist"),
+      elL = document.getElementById("nowlabel");
+  var last = "", alive = true;
+  function paint(raw){
+    var m = raw.match(/^(.+?)\s+[\u2013\u2014-]\s+(.+)$/);
+    var title = m ? m[1].trim() : raw.trim();
+    var artist = m ? m[2].trim() : "";
+    if(!title || title === last) return;
+    last = title;
+    elT.textContent = title;
+    elA.textContent = artist ? artist : "Beyond The Island Radio";
+    elL.textContent = "Playing now";
+    var rows = document.querySelectorAll("ol.rot li");
+    for (var i=0;i<rows.length;i++){
+      var on = rows[i].getAttribute("data-title") === title;
+      rows[i].style.background = on ? "#fff6e9" : "";
+    }
+  }
+  function parse(block){
+    var k = "StreamTitle='";
+    var i = block.indexOf(k);
+    if(i < 0) return;
+    var j = block.indexOf("';", i + k.length);
+    if(j < 0) return;
+    paint(block.slice(i + k.length, j));
+  }
+  async function listen(){
+    while(alive){
+      try{
+        var res = await fetch(STREAM, {headers:{"Icy-MetaData":"1"}, cache:"no-store"});
+        var metaint = parseInt(res.headers.get("icy-metaint") || "0", 10);
+        if(!metaint || !res.body) throw new Error("no metadata");
+        var reader = res.body.getReader();
+        var phase = 0, remain = metaint, metaLen = 0, bytes = [];
+        while(alive){
+          var r = await reader.read();
+          if(r.done) break;
+          var v = r.value;
+          for(var b=0;b<v.length;b++){
+            var x = v[b];
+            if(phase === 0){ if(--remain <= 0) phase = 1; }
+            else if(phase === 1){
+              metaLen = x * 16;
+              if(metaLen === 0){ phase = 0; remain = metaint; }
+              else { bytes = []; phase = 2; }
+            } else {
+              bytes.push(x);
+              if(bytes.length >= metaLen){
+                parse(new TextDecoder().decode(new Uint8Array(bytes)));
+                phase = 0; remain = metaint;
+              }
+            }
+          }
+        }
+      }catch(e){
+        if(!alive) return;
+        elL.textContent = "Live from the station";
+        await new Promise(function(r){ setTimeout(r, 8000); });
+      }
+    }
+  }
+  window.addEventListener("pagehide", function(){ alive = false; });
+  if(document.readyState !== "loading") listen();
+  else document.addEventListener("DOMContentLoaded", listen);
+})();
+</script>
 </body>
 </html>
