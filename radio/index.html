@@ -109,72 +109,43 @@ ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif
 
 <script>
 (function(){
-  var STREAM = "https://s2.citrus3.com:2000/8316/stream";
+  var STATUS = "https://s2.citrus3.com:8316/status-json.xsl";
   var elT = document.getElementById("nowtitle"),
       elA = document.getElementById("nowartist"),
       elL = document.getElementById("nowlabel");
-  var last = "", alive = true;
-  function paint(raw){
-    var m = raw.match(/^(.+?)\s+[\u2013\u2014-]\s+(.+)$/);
-    var title = m ? m[1].trim() : raw.trim();
-    var artist = m ? m[2].trim() : "";
-    if(!title || title === last) return;
+  var rows = document.querySelectorAll("ol.rot li");
+  var last = null;
+  function paint(title, artist){
+    if(!title) return;
+    if(title === last && artist) return;
     last = title;
     elT.textContent = title;
     elA.textContent = artist ? artist : "Beyond The Island Radio";
     elL.textContent = "Playing now";
-    var rows = document.querySelectorAll("ol.rot li");
     for (var i=0;i<rows.length;i++){
-      var on = rows[i].getAttribute("data-title") === title;
-      rows[i].style.background = on ? "#fff6e9" : "";
+      rows[i].style.background = rows[i].getAttribute("data-title") === title ? "#fff6e9" : "";
     }
   }
-  function parse(block){
-    var k = "StreamTitle='";
-    var i = block.indexOf(k);
-    if(i < 0) return;
-    var j = block.indexOf("';", i + k.length);
-    if(j < 0) return;
-    paint(block.slice(i + k.length, j));
-  }
-  async function listen(){
-    while(alive){
-      try{
-        var res = await fetch(STREAM, {headers:{"Icy-MetaData":"1"}, cache:"no-store"});
-        var metaint = parseInt(res.headers.get("icy-metaint") || "0", 10);
-        if(!metaint || !res.body) throw new Error("no metadata");
-        var reader = res.body.getReader();
-        var phase = 0, remain = metaint, metaLen = 0, bytes = [];
-        while(alive){
-          var r = await reader.read();
-          if(r.done) break;
-          var v = r.value;
-          for(var b=0;b<v.length;b++){
-            var x = v[b];
-            if(phase === 0){ if(--remain <= 0) phase = 1; }
-            else if(phase === 1){
-              metaLen = x * 16;
-              if(metaLen === 0){ phase = 0; remain = metaint; }
-              else { bytes = []; phase = 2; }
-            } else {
-              bytes.push(x);
-              if(bytes.length >= metaLen){
-                parse(new TextDecoder().decode(new Uint8Array(bytes)));
-                phase = 0; remain = metaint;
-              }
-            }
-          }
-        }
-      }catch(e){
-        if(!alive) return;
-        elL.textContent = "Live from the station";
-        await new Promise(function(r){ setTimeout(r, 8000); });
+  async function tick(){
+    try{
+      var res = await fetch(STATUS + "?t=" + Date.now(), {cache:"no-store"});
+      var j = await res.json();
+      var s = j && j.icestats && j.icestats.source;
+      if(Object.prototype.toString.call(s) === "[object Array]") s = s[0];
+      if(!s) throw new Error("no source");
+      var title = (s.title || "").trim(), artist = (s.artist || "").trim();
+      if(!title && s.yp_currently_playing){
+        var m = String(s.yp_currently_playing).split(" - ");
+        artist = (m[0]||"").trim();
+        title = (m.slice(1).join(" - ") || m[0] || "").trim();
       }
+      paint(title, artist);
+    }catch(e){
+      elL.textContent = "Live from the station";
     }
+    setTimeout(tick, 8000);
   }
-  window.addEventListener("pagehide", function(){ alive = false; });
-  if(document.readyState !== "loading") listen();
-  else document.addEventListener("DOMContentLoaded", listen);
+  tick();
 })();
 </script>
 </body>
