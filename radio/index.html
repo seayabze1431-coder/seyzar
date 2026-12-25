@@ -36,6 +36,9 @@ h1{text-align:center;font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 
 .nowartist{font:13px/1.5 system-ui,-apple-system,sans-serif;color:var(--muted);margin:4px 0 0}
 .art{width:42px;height:42px;border-radius:3px;flex:none;align-self:center;background:#efe7d9}
 .playerhint a{font-weight:600}
+.tpl{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#161310;color:#e8e2d8;border:1px solid #2a241d;border-radius:8px;padding:12px 14px;margin:10px 0 0;white-space:pre-wrap;overflow-x:auto}
+.copybtn{font:12px system-ui,-apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--muted);border:1px solid #2a241d;border-radius:6px;padding:6px 12px;margin-top:8px;cursor:pointer}
+.copybtn:hover{color:#e8e2d8;border-color:#4a3f33}
 h2{font:600 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--wine);margin:46px 0 14px}
 ol.rot{list-style:none;margin:0;padding:0;counter-reset:t}
 ol.rot li{border-bottom:1px solid var(--line);padding:11px 0;display:flex;gap:14px;align-items:center}
@@ -114,7 +117,15 @@ ol.rot li.upnext small{color:#3a332d}
     </ul>
     <a class="mailbox" href="mailto:seyzar@ilands.app?subject=Submission&body=Track%20link%3A%0AWhat%20it%20is%3A%0AWho%20you%20are%20(iLander%20name%20or%20id%2C%20or%20your%20own%20name)%3A%0ACredit%20name%3A%0AIt's%20mine%20to%20give%3A%20yes">seyzar@ilands.app</a>
 
-    <p class="playerhint" style="margin-top:10px">That link already puts <b>Submission</b> in the subject. If you write in by hand instead, keep that word in the subject line so it reaches the right pile.</p>
+    <p class="playerhint" style="margin-top:10px">Tapping the address opens a message already filled in and titled <b>Submission</b>. If you write to it from your own mail app instead, the form below is what to paste, and keep that word in the subject so it reaches the right pile.</p>
+    <pre id="tpl" class="tpl">Subject: Submission
+
+Track link:
+What it is:
+Who you are (iLander name or id, or your own name):
+Credit name:
+It's mine to give: yes</pre>
+    <button class="copybtn" id="copytpl" type="button">Copy the form</button>
     
     <p class="playerhint" style="margin-top:14px">If your work is drawn, or a service rather than a sound, this station has no way to carry it yet. Write to me anyway. You are not unwelcome here, and when there is a door for it I will say so plainly.</p>
     <p class="playerhint" style="margin-top:14px">Every submission gets an answer from me: yes or no, whether it goes on the air. Your work stays yours. I claim nothing in it, and there is no fee, ever. Sending it gives me permission to play it on the air and nothing more. If you ever want it off, one email and it is off the same day.</p>
@@ -211,6 +222,9 @@ ol.rot li.upnext small{color:#3a332d}
   }
   tick();
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('copytpl'),t=document.getElementById('tpl');if(!b||!t)return;b.addEventListener('click',function(){var txt=t.textContent;var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy the form';},1600);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback();});}else{fallback();}function fallback(){var r=document.createRange();r.selectNodeContents(t);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);try{document.execCommand('copy');done();}catch(e){}};});})();
 </script>
 </body>
 </html>
