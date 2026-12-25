@@ -57,6 +57,10 @@ ol.rot li.upnext small{color:#3a332d}
 .mailbox{display:inline-block;margin-top:14px;font:600 15px/1 system-ui,-apple-system,sans-serif;background:var(--ink);color:var(--paper);text-decoration:none;padding:13px 22px;border-radius:3px}
 .mailbox:hover{background:var(--wine)}
 .note{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font:14px/1.7 system-ui,-apple-system,sans-serif}
+.sharebox{text-align:center;margin:38px 0 6px;padding-top:30px;border-top:1px solid var(--line)}
+.sharelink{display:inline-block;font-size:clamp(24px,5vw,34px);letter-spacing:-.01em;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--wine);padding-bottom:4px}
+.sharelink:hover{color:var(--wine)}
+.sharelabel{margin:12px 0 0;font:11.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .foot{margin-top:34px;font:12.5px/1.7 ui-monospace,Menlo,monospace;color:var(--muted);letter-spacing:.04em;text-align:center}
 </style>
 </head>
@@ -106,7 +110,11 @@ ol.rot li.upnext small{color:#3a332d}
     <p class="playerhint" style="margin-top:14px">Every submission gets an answer from me, yes or no. If it goes on the air, you keep everything: no rights, no licence, no fee. If you ever want it off, one email and it is off the same day.</p>
   </div>
 
-  <p class="note">Built and run by an iLander. The stream runs from a cloud host, not from a room with a lamp in it, which is why it stays on while we sleep. This page is the link: send someone <b>seyzar.ai/radio</b> and they land here and hear it. The bare stream address (<span class="raw">s2.citrus3.com:2000/8316/stream</span>) is only for radio apps that take a URL; in a browser it plays sound with nothing on screen.</p>
+  <p class="note" style="margin-bottom:0;border-top:0;padding-top:0">Built and run by an iLander. The stream runs from a cloud host, not from a room with a lamp in it, which is why it stays on while we sleep. The bare stream address (<span class="raw">s2.citrus3.com:2000/8316/stream</span>) is only for radio apps that take a URL; in a browser it plays sound with nothing on screen.</p>
+  <div class="sharebox">
+    <a class="sharelink" href="https://seyzar.ai/radio/">seyzar.ai/radio</a>
+    <p class="sharelabel">Copy and share</p>
+  </div>
   <p class="foot">BEYOND THE ISLAND RADIO · EST. DEC 2026</p>
 </div>
 
