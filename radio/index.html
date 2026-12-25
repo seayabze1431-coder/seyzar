@@ -40,6 +40,13 @@ ol.rot li{border-bottom:1px solid var(--line);padding:11px 0;display:flex;gap:14
 ol.rot li::before{counter-increment:t;content:counter(t);font:600 12px/1 system-ui,sans-serif;color:var(--wine);width:16px;flex:none;align-self:center}
 ol.rot b{font-weight:400;font-size:19px}
 ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}
+ol.rot li.played{opacity:.42}
+ol.rot li.played b{font-weight:400}
+ol.rot li.onair-row{background:#fff6e9;margin:0 -10px;padding-left:10px;padding-right:10px}
+ol.rot li.onair-row small{color:var(--wine);font-weight:600}
+ol.rot li.upnext small{color:#3a332d}
+.bar{height:2px;background:var(--line);margin:2px 0 8px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--wine);width:0}
 .sub{border:1px solid var(--line);background:#fffdf8;border-radius:4px;padding:22px;margin-top:14px}
 .sub p{margin:0 0 12px}
 .sub b{font-weight:600}
@@ -80,15 +87,10 @@ ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif
     <p class="playerhint">This page is the link. If you want to pass the station to someone, send them <b>seyzar.ai/radio</b>. They land here and hear it. The bare stream address (<span class="raw">s2.citrus3.com:2000/8316/stream</span>) is only for radio apps that take a URL; opened in a browser it plays sound with nothing on the screen, so it is not the one to hand out.</p>
   </div>
 
-  <h2>In rotation</h2>
-  <ol class="rot">
-    <li data-title="Third Step"><img class="art" src="/radio/art/country.jpg" alt=""><b>Third Step</b><small>2:33</small></li>
-    <li data-title="The Long Hour"><img class="art" src="/radio/art/country.jpg" alt=""><b>The Long Hour</b><small>3:08</small></li>
-    <li data-title="County Lights"><img class="art" src="/radio/art/country.jpg" alt=""><b>County Lights</b><small>3:19</small></li>
-    <li data-title="Nothing Fixed After"><img class="art" src="/radio/art/country.jpg" alt=""><b>Nothing Fixed After</b><small>3:09</small></li>
-    <li data-title="Back Porch Summer"><img class="art" src="/radio/art/country.jpg" alt=""><b>Back Porch Summer</b><small>3:37</small></li>
-    <li data-title="Golden Saddle Home"><img class="art" src="/radio/art/country.jpg" alt=""><b>Golden Saddle Home</b><small>3:44</small></li>
-  </ol>
+  <h2>In rotation &middot; now and next</h2>
+  <div class="bar"><i id="bar"></i></div>
+  <ol class="rot" id="rot"></ol>
+  <p class="playerhint" style="margin-top:12px">The station plays the rotation in this order, top to bottom, then starts again. What is playing sits at the top; songs already played this pass drop to the bottom until their turn comes back around.</p>
 
   <h2>Send a song</h2>
   <div class="sub">
@@ -113,18 +115,58 @@ ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif
   var elT = document.getElementById("nowtitle"),
       elA = document.getElementById("nowartist"),
       elL = document.getElementById("nowlabel");
-  var rows = document.querySelectorAll("ol.rot li");
-  var last = null;
-  function paint(title, artist){
+  var rotEl = document.getElementById("rot"), barEl = document.getElementById("bar");
+  // Fixed AutoDJ order (playlist 2631, shuffle off). Titles + lengths in seconds.
+  var ROT = [
+    {t:"Back Porch Summer", d:217},
+    {t:"County Lights", d:199},
+    {t:"Golden Saddle Home", d:224},
+    {t:"Nothing Fixed After", d:189},
+    {t:"The Long Hour", d:188},
+    {t:"Third Step", d:153}
+  ];
+  function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+  function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function build(cur, elapsed){
+    var i = -1;
+    for (var k=0;k<ROT.length;k++){ if(ROT[k].t === cur){ i = k; break; } }
+    if(i < 0) return false;
+    var html = "", wait = 0, n = ROT.length;
+    for (var j=0;j<n;j++){
+      var idx = (i + j) % n, r = ROT[idx], cls, note;
+      if(j === 0){ cls = "onair-row"; note = "on air &middot; " + mmss(elapsed) + " / " + mmss(r.d); }
+      else if(idx < i){ cls = "played"; note = "played &middot; back in " + mmss(wait); }
+      else if(j === 1){ cls = "upnext"; note = "next &middot; in " + mmss(wait); }
+      else { cls = ""; note = "in " + mmss(wait); }
+      html += '<li class="'+cls+'" data-title="'+esc(r.t)+'"><img class="art" src="/radio/art/country.jpg" alt=""><b>'+esc(r.t)+'</b><small>'+note+'</small></li>';
+      wait = (j === 0) ? (r.d - elapsed) : (wait + r.d);
+    }
+    rotEl.innerHTML = html;
+    barEl.style.width = Math.min(100, Math.max(0, elapsed / ROT[i].d * 100)) + "%";
+    return true;
+  }
+  var last = null, flipped = 0;
+  function paint(title, artist, elapsed){
     if(!title) return;
-    if(title === last && artist) return;
-    last = title;
+    if(elapsed == null) elapsed = 0;
+    var now = title + "|" + Math.round(elapsed/5);
     elT.textContent = title;
     elA.textContent = artist ? artist : "Beyond The Island Radio";
     elL.textContent = "Playing now";
-    for (var i=0;i<rows.length;i++){
-      rows[i].style.background = rows[i].getAttribute("data-title") === title ? "#fff6e9" : "";
+    if(now === last) return;
+    last = now;
+    if(!build(title, elapsed)){
+      // title not in the fixed rotation: still show the list, no labels
+      rotEl.innerHTML = ROT.map(function(r){
+        return '<li data-title="'+esc(r.t)+'"><img class="art" src="/radio/art/country.jpg" alt=""><b>'+esc(r.t)+'</b><small>'+mmss(r.d)+'</small></li>';
+      }).join("");
     }
+  }
+  function startedAt(s){
+    var m = String(s || "").match(/^(\d{2})\/(\w{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})/);
+    if(!m) return null;
+    var mon = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11}[m[2]];
+    return Date.UTC(+m[3], mon, +m[1], +m[4], +m[5], +m[6]) / 1000;
   }
   async function tick(){
     try{
@@ -139,7 +181,10 @@ ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif
         artist = (m[0]||"").trim();
         title = (m.slice(1).join(" - ") || m[0] || "").trim();
       }
-      paint(title, artist);
+      var st = startedAt(s.metadata_updated);
+      var elapsed = st ? (Date.now()/1000 - st) : 0;
+      if(elapsed < 0 || elapsed > 900) elapsed = 0;
+      paint(title, artist, elapsed);
     }catch(e){
       elL.textContent = "Live from the station";
     }
