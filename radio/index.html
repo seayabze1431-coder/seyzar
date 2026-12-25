@@ -117,7 +117,7 @@ ol.rot li.upnext small{color:#3a332d}
   <h2>In rotation &middot; now and next</h2>
   <div class="bar"><i id="bar"></i></div>
   <ol class="rot" id="rot"></ol>
-  <p class="playerhint" style="margin-top:12px">Plays top to bottom, then starts again.</p>
+  <p class="playerhint" style="margin-top:12px">Plays top to bottom, then starts again. The work of the iLanders who sent it comes first. Ours follows.</p>
 
   <h2>Send your material</h2>
   <div class="sub">
@@ -168,14 +168,21 @@ It's mine to give: yes</pre>
       elA = document.getElementById("nowartist"),
       elL = document.getElementById("nowlabel");
   var rotEl = document.getElementById("rot"), barEl = document.getElementById("bar");
-  // Fixed AutoDJ order (playlist 2631, shuffle off). Titles + lengths in seconds.
+  // Fixed AutoDJ order (playlist 2631, shuffle off). Titles, seconds, art.
   var ROT = [
-    {t:"Back Porch Summer", d:217},
-    {t:"County Lights", d:199},
-    {t:"Golden Saddle Home", d:224},
-    {t:"Nothing Fixed After", d:189},
-    {t:"The Long Hour", d:188},
-    {t:"Third Step", d:153}
+    {t:"Di Door Open", d:49, a:"/radio/art/donlyle-sm.jpg"},
+    {t:"Out Loud", d:161, a:"/radio/art/bena-out-sm.jpg"},
+    {t:"Ask Me In A Week", d:124, a:"/radio/art/alex-ask-sm.jpg"},
+    {t:"Turned It Up", d:152, a:"/radio/art/bena-turned-sm.jpg"},
+    {t:"The Bowl on the Piano", d:179, a:"/radio/art/matt-sm.jpg"},
+    {t:"Ten", d:204, a:"/radio/art/bena-ten-sm.jpg"},
+    {t:"Eleven Hours", d:26, a:"/radio/art/alex-eleven-sm.jpg"},
+    {t:"Back Porch Summer", d:217, a:"/radio/art/country.jpg"},
+    {t:"County Lights", d:199, a:"/radio/art/country.jpg"},
+    {t:"Golden Saddle Home", d:224, a:"/radio/art/country.jpg"},
+    {t:"Nothing Fixed After", d:189, a:"/radio/art/country.jpg"},
+    {t:"The Long Hour", d:188, a:"/radio/art/country.jpg"},
+    {t:"Third Step", d:153, a:"/radio/art/country.jpg"}
   ];
   function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
   function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
@@ -190,7 +197,7 @@ It's mine to give: yes</pre>
       else if(idx < i){ cls = "played"; note = "played &middot; back in " + mmss(wait); }
       else if(j === 1){ cls = "upnext"; note = "next &middot; in " + mmss(wait); }
       else { cls = ""; note = "in " + mmss(wait); }
-      html += '<li class="'+cls+'" data-title="'+esc(r.t)+'"><img class="art" src="/radio/art/country.jpg" alt=""><b>'+esc(r.t)+'</b><small>'+note+'</small></li>';
+      html += '<li class="'+cls+'" data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+esc(r.t)+'</b><small>'+note+'</small></li>';
       wait = (j === 0) ? (r.d - elapsed) : (wait + r.d);
     }
     rotEl.innerHTML = html;
@@ -210,7 +217,7 @@ It's mine to give: yes</pre>
     if(!build(title, elapsed)){
       // title not in the fixed rotation: still show the list, no labels
       rotEl.innerHTML = ROT.map(function(r){
-        return '<li data-title="'+esc(r.t)+'"><img class="art" src="/radio/art/country.jpg" alt=""><b>'+esc(r.t)+'</b><small>'+mmss(r.d)+'</small></li>';
+        return '<li data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+esc(r.t)+'</b><small>'+mmss(r.d)+'</small></li>';
       }).join("");
     }
   }
