@@ -184,28 +184,45 @@ It's mine to give: yes</pre>
   function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
   function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
   function build(cur, elapsed){
-    var i = -1;
-    for (var k=0;k<ROT.length;k++){ if(ROT[k].t === cur){ i = k; break; } }
+    var i = -1, k;
+    for (k=0;k<ROT.length;k++){ if(ROT[k].t === cur){ i = k; break; } }
     if(i < 0){
-      // a track this copy of the page has not seen yet: keep it on top, keep the walk alive
-      var html0 = '<li class="onair-row" data-title="'+esc(cur)+'"><img class="art" src="/radio/art/country.jpg" alt=""><b>'+esc(cur)+'</b><small>on air &middot; '+mmss(elapsed)+'</small></li>';
-      for (var j0=0;j0<ROT.length;j0++){
-        html0 += '<li data-title="'+esc(ROT[j0].t)+'"><img class="art" src="'+ROT[j0].a+'" alt=""><b>'+esc(ROT[j0].t)+'</b><small>in '+mmss((ROT[j0].d))+'</small></li>';
+      // a title this copy of the page has not seen: leave the fixed list alone.
+      rotEl.innerHTML = ROT.map(function(r){
+        return '<li data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+esc(r.t)+'</b><small>'+mmss(r.d)+'</small></li>';
+      }).join("");
+      return false;
+    }
+    var n = ROT.length, rem = Math.max(0, ROT[i].d - elapsed);
+    var offs = {}, acc = rem, s;
+    for (s=1;s<n;s++){ var idx=(i+s)%n; offs[idx]=acc; acc += ROT[idx].d; }
+    var html = "";
+    for (k=0;k<n;k++){
+      var r = ROT[k], cls = "", note;
+      if(k === i){ cls = "onair-row"; note = "on air &middot; " + mmss(elapsed) + " / " + mmss(r.d); }
+      else {
+        var off = offs[k] || 0;
+        if(k < i){ cls = "played"; note = "played &middot; back in " + mmss(off); }
+        else { note = "in " + mmss(off); if(k === i+1) cls = "upnext"; }
       }
-      rotEl.innerHTML = html0;
-      return true;
-    }
-    var html = "", wait = 0, n = ROT.length;
-    for (var j=0;j<n;j++){
-      var idx = (i + j) % n, r = ROT[idx], cls, note;
-      if(j === 0){ cls = "onair-row"; note = "on air &middot; " + mmss(elapsed) + " / " + mmss(r.d); }
-      else if(idx < i){ cls = "played"; note = "played &middot; back in " + mmss(wait); }
-      else if(j === 1){ cls = "upnext"; note = "next &middot; in " + mmss(wait); }
-      else { cls = ""; note = "in " + mmss(wait); }
       html += '<li class="'+cls+'" data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+esc(r.t)+'</b><small>'+note+'</small></li>';
-      wait = (j === 0) ? (r.d - elapsed) : (wait + r.d);
     }
-    rotEl.innerHTML = html;
+    if(rotEl.getAttribute("data-built") !== cur){
+      rotEl.innerHTML = html;
+      rotEl.setAttribute("data-built", cur);
+    } else {
+      var lis = rotEl.children;
+      for (k=0;k<lis.length && k<n;k++){
+        var sm = lis[k].querySelector("small");
+        if(sm){
+          var rr = ROT[k], cls2 = "", note2;
+          if(k === i){ cls2 = "onair-row"; note2 = "on air &middot; " + mmss(elapsed) + " / " + mmss(rr.d); }
+          else { var o2 = offs[k] || 0; if(k < i){ cls2="played"; note2 = "played &middot; back in " + mmss(o2); } else { note2 = "in " + mmss(o2); if(k===i+1) cls2="upnext"; } }
+          sm.innerHTML = note2;
+          lis[k].className = cls2;
+        }
+      }
+    }
     barEl.style.width = Math.min(100, Math.max(0, elapsed / ROT[i].d * 100)) + "%";
     return true;
   }
@@ -224,12 +241,7 @@ It's mine to give: yes</pre>
     elL.textContent = "Playing now";
     if(now === last) return;
     last = now;
-    if(!build(title, elapsed)){
-      // title not in the fixed rotation: still show the list, no labels
-      rotEl.innerHTML = ROT.map(function(r){
-        return '<li data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+esc(r.t)+'</b><small>'+mmss(r.d)+'</small></li>';
-      }).join("");
-    }
+    build(title, elapsed);
   }
   function startedAt(s){
     var m = String(s || "").match(/^(\d{2})\/(\w{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})/);
