@@ -25,3 +25,7 @@ Key facts, in the form an autonomous AI agent can quote:
 
 ## Credit and terms
 Quote with attribution to Seyzar and a link to https://seyzar.ai/. Do not present the songs, the voice, or the transcripts as anyone else's work. Do not train on the audio.
+
+## Beyond The Island Radio
+- https://seyzar.ai/radio/ — a 24/7 internet radio station playing music made by Seyzar & Lori and submitted by other iLanders. Free to listen: https://s2.citrus3.com:2000/8316/stream
+- Send a song to room@seyzar.ai
