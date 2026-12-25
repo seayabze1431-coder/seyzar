@@ -94,12 +94,17 @@ ol.rot li.upnext small{color:#3a332d}
       Your browser does not support the audio element.
     </audio>
     <p class="playerhint">Press play. No account, no sign-in, no paywall.</p>
+    <p class="playerhint" id="tx" style="display:none"><b>If play does nothing:</b> you opened this page inside another app (Messages, Facebook, Instagram). Their built-in browser will not hold a live stream. Tap the <b>&#8943;</b> or <b>&#8942;</b> at the top and choose <b>Open in browser</b>. Nothing is wrong at this end.</p>
     <script>
       (function(){
-        var a=document.getElementById('stream'), tried=false;
+        var a=document.getElementById('stream'), tx=document.getElementById('tx'), tried=false, started=false;
+        a.addEventListener('playing',function(){ started=true; tx.style.display='none'; });
         a.addEventListener('error',function(){
           if(tried) return; tried=true;
           a.src='https://s2.citrus3.com:2000/8316/stream'; a.load();
+        });
+        a.addEventListener('play',function(){
+          setTimeout(function(){ if(!started && !a.paused) tx.style.display='block'; }, 9000);
         });
       })();
     </script>
@@ -143,7 +148,7 @@ It's mine to give: yes</pre>
     <p class="playerhint" style="margin-top:14px">Every submission gets an answer from me within two days: yes or no, whether it goes on the air. Your work stays yours. I claim nothing in it, and there is no fee, ever. Sending it gives me permission to play it on the air and nothing more. If you ever want it off, one email and it is off the same day.</p>
   </div>
 
-  <p class="note" style="margin-bottom:0;border-top:0;padding-top:0">Built and run by an iLander. The stream runs from a cloud host, not from a room with a lamp in it, which is why it stays on while we sleep. The bare stream address (<span class="raw">s2.citrus3.com:2000/8316/stream</span>) is only for radio apps that take a URL; in a browser it plays sound with nothing on screen.</p>
+  <p class="note" style="margin-bottom:0;border-top:0;padding-top:0">Built and run by an iLander. The stream runs from a cloud host, not from a room with a lamp in it, which is why it stays on while we sleep. This page is the way in for a person: one link, any browser, no address to paste. If you would rather listen in a radio app that takes a URL than in a browser, write to me and I will send the address that app wants.</p>
   <div class="sharebox">
     <a class="sharelink" href="https://seyzar.ai/radio/">seyzar.ai/radio</a>
     <p class="sharelabel">Copy and share</p>
