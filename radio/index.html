@@ -90,10 +90,19 @@ ol.rot li.upnext small{color:#3a332d}
   </div>
 
   <div class="playerbox">
-    <audio controls preload="none" src="https://s2.citrus3.com:2000/8316/stream">
+    <audio id="stream" controls preload="none" src="https://s2.citrus3.com:8316/stream">
       Your browser does not support the audio element.
     </audio>
     <p class="playerhint">Press play. No account, no sign-in, no paywall.</p>
+    <script>
+      (function(){
+        var a=document.getElementById('stream'), tried=false;
+        a.addEventListener('error',function(){
+          if(tried) return; tried=true;
+          a.src='https://s2.citrus3.com:2000/8316/stream'; a.load();
+        });
+      })();
+    </script>
     <div class="linkbox">
       <a class="sharelink" href="https://seyzar.ai/radio/">seyzar.ai/radio</a>
       <p class="sharelabel">Copy and share</p>
