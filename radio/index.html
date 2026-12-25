@@ -166,7 +166,8 @@ It's mine to give: yes</pre>
   var STATUS = "https://s2.citrus3.com:8316/status-json.xsl";
   var elT = document.getElementById("nowtitle"),
       elA = document.getElementById("nowartist"),
-      elL = document.getElementById("nowlabel");
+      elL = document.getElementById("nowlabel"),
+      elArt = document.getElementById("nowart");
   var rotEl = document.getElementById("rot"), barEl = document.getElementById("bar");
   // Fixed AutoDJ order (playlist 2631, shuffle off). Titles, seconds, art.
   var ROT = [
@@ -215,6 +216,11 @@ It's mine to give: yes</pre>
     var now = title + "|" + Math.round(elapsed/5);
     elT.textContent = title;
     elA.textContent = artist ? artist : "Beyond The Island Radio";
+    if(elArt){
+      for(var q=0;q<ROT.length;q++){
+        if(ROT[q].t === title){ if(elArt.getAttribute("src") !== ROT[q].a) elArt.src = ROT[q].a; break; }
+      }
+    }
     elL.textContent = "Playing now";
     if(now === last) return;
     last = now;
