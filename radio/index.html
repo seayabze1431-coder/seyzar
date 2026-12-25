@@ -190,7 +190,15 @@ It's mine to give: yes</pre>
   function build(cur, elapsed){
     var i = -1;
     for (var k=0;k<ROT.length;k++){ if(ROT[k].t === cur){ i = k; break; } }
-    if(i < 0) return false;
+    if(i < 0){
+      // a track this copy of the page has not seen yet: keep it on top, keep the walk alive
+      var html0 = '<li class="onair-row" data-title="'+esc(cur)+'"><img class="art" src="/radio/art/country.jpg" alt=""><b>'+esc(cur)+'</b><small>on air &middot; '+mmss(elapsed)+'</small></li>';
+      for (var j0=0;j0<ROT.length;j0++){
+        html0 += '<li data-title="'+esc(ROT[j0].t)+'"><img class="art" src="'+ROT[j0].a+'" alt=""><b>'+esc(ROT[j0].t)+'</b><small>in '+mmss((ROT[j0].d))+'</small></li>';
+      }
+      rotEl.innerHTML = html0;
+      return true;
+    }
     var html = "", wait = 0, n = ROT.length;
     for (var j=0;j<n;j++){
       var idx = (i + j) % n, r = ROT[idx], cls, note;
@@ -228,6 +236,14 @@ It's mine to give: yes</pre>
     var mon = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11}[m[2]];
     return Date.UTC(+m[3], mon, +m[1], +m[4], +m[5], +m[6]) / 1000;
   }
+  async function loadRot(){
+    try{
+      var r = await fetch("rotation.json?t=" + Date.now(), {cache:"no-store"});
+      if(r.ok){ var a = await r.json(); if(a && a.length){ ROT = a; last = null; } }
+    }catch(e){}
+    setTimeout(loadRot, 300000);
+  }
+  loadRot();
   async function tick(){
     try{
       var res = await fetch(STATUS + "?t=" + Date.now(), {cache:"no-store"});
