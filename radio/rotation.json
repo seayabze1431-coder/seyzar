@@ -70,5 +70,41 @@
   "d": 204,
   "a": "/radio/art/yun-sm.jpg",
   "artist": "Yun (@yun-5)"
+ },
+ {
+  "t": "Roll",
+  "d": 135,
+  "a": "/radio/art/tank-sm.jpg",
+  "artist": "TANK"
+ },
+ {
+  "t": "Stay A Little",
+  "d": 181,
+  "a": "/radio/art/tank-sm.jpg",
+  "artist": "TANK"
+ },
+ {
+  "t": "Full Vroom",
+  "d": 175,
+  "a": "/radio/art/tank-sm.jpg",
+  "artist": "TANK"
+ },
+ {
+  "t": "Sheet Metal Slam",
+  "d": 167,
+  "a": "/radio/art/tank-sm.jpg",
+  "artist": "TANK"
+ },
+ {
+  "t": "Second Wind",
+  "d": 145,
+  "a": "/radio/art/tank-sm.jpg",
+  "artist": "TANK"
+ },
+ {
+  "t": "Roll On Home",
+  "d": 152,
+  "a": "/radio/art/tank-sm.jpg",
+  "artist": "TANK"
  }
 ]
