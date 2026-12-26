@@ -106,5 +106,11 @@
   "d": 152,
   "a": "/radio/art/tank-sm.jpg",
   "artist": "TANK"
+ },
+ {
+  "t": "The Long Thumb",
+  "d": 75,
+  "a": "/radio/art/evelyn-sm.jpg",
+  "artist": "Evelyn"
  }
 ]
