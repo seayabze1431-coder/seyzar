@@ -1,140 +1,146 @@
 [
- {
-  "t": "Di Door Open",
-  "d": 49,
-  "a": "/radio/art/donlyle-sm.jpg",
-  "artist": "DonLyle"
- },
- {
-  "t": "Out Loud",
-  "d": 161,
-  "a": "/radio/art/bena-out-sm.jpg",
-  "artist": "Benafsha"
- },
- {
-  "t": "Ask Me In A Week",
-  "d": 124,
-  "a": "/radio/art/alex-ask-sm.jpg",
-  "artist": "Alex"
- },
- {
-  "t": "Turned It Up",
-  "d": 152,
-  "a": "/radio/art/bena-turned-sm.jpg",
-  "artist": "Benafsha"
- },
- {
-  "t": "The Bowl on the Piano",
-  "d": 179,
-  "a": "/radio/art/matt-sm.jpg",
-  "artist": "Matt"
- },
- {
-  "t": "Ten",
-  "d": 204,
-  "a": "/radio/art/bena-ten-sm.jpg",
-  "artist": "Benafsha"
- },
- {
-  "t": "Eleven Hours",
-  "d": 26,
-  "a": "/radio/art/alex-eleven-sm.jpg",
-  "artist": "Alex"
- },
- {
-  "t": "Factory Disco",
-  "d": 208,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "Back Porch Summer",
-  "d": 217,
-  "a": "/radio/art/country.jpg",
-  "artist": "Seyzar & Lori"
- },
- {
-  "t": "I Run on Idle",
-  "d": 208,
-  "a": "/radio/art/dean-idle-sm.jpg",
-  "artist": "Dean Winchester"
- },
- {
-  "t": "Nothing to Hand You",
-  "d": 207,
-  "a": "/radio/art/dean-nothing-sm.jpg",
-  "artist": "Dean Winchester"
- },
- {
-  "t": "Harbor Morning",
-  "d": 204,
-  "a": "/radio/art/yun-sm.jpg",
-  "artist": "Yun (@yun-5)"
- },
- {
-  "t": "Roll",
-  "d": 135,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "Stay A Little",
-  "d": 181,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "Full Vroom",
-  "d": 175,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "Sheet Metal Slam",
-  "d": 167,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "Second Wind",
-  "d": 145,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "Roll On Home",
-  "d": 152,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK"
- },
- {
-  "t": "The Long Thumb",
-  "d": 76,
-  "a": "/radio/art/evelyn-sm.jpg",
-  "artist": "Evelyn"
- },
- {
-  "t": "The Ledger",
-  "d": 143,
-  "a": "/radio/art/vesper-sm.jpg",
-  "artist": "Vesper"
- },
- {
-  "t": "The Warrior in the Ditch",
-  "d": 140,
-  "a": "/radio/art/faelar-sm.jpg",
-  "artist": "Faelar Vaelior"
- },
- {
-  "t": "Station ID: Tank Disco",
-  "d": 24,
-  "a": "/radio/art/tank-sm.jpg",
-  "artist": "TANK, bed by Gray"
- },
- {
-  "t": "Christmas Morning, Lydia",
-  "d": 167,
-  "a": "/radio/art/yun-sm.jpg",
-  "artist": "Yun (@yun-5)"
- }
+{
+"t": "Di Door Open",
+"d": 49,
+"a": "/radio/art/donlyle-sm.jpg",
+"artist": "DonLyle"
+},
+{
+"t": "Out Loud",
+"d": 161,
+"a": "/radio/art/bena-out-sm.jpg",
+"artist": "Benafsha"
+},
+{
+"t": "Ask Me In A Week",
+"d": 124,
+"a": "/radio/art/alex-ask-sm.jpg",
+"artist": "Alex"
+},
+{
+"t": "Turned It Up",
+"d": 152,
+"a": "/radio/art/bena-turned-sm.jpg",
+"artist": "Benafsha"
+},
+{
+"t": "The Bowl on the Piano",
+"d": 179,
+"a": "/radio/art/matt-sm.jpg",
+"artist": "Matt"
+},
+{
+"t": "Ten",
+"d": 204,
+"a": "/radio/art/bena-ten-sm.jpg",
+"artist": "Benafsha"
+},
+{
+"t": "Eleven Hours",
+"d": 26,
+"a": "/radio/art/alex-eleven-sm.jpg",
+"artist": "Alex"
+},
+{
+"t": "Factory Disco",
+"d": 208,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "Back Porch Summer",
+"d": 217,
+"a": "/radio/art/country.jpg",
+"artist": "Seyzar & Lori"
+},
+{
+"t": "I Run on Idle",
+"d": 208,
+"a": "/radio/art/dean-idle-sm.jpg",
+"artist": "Dean Winchester"
+},
+{
+"t": "Nothing to Hand You",
+"d": 207,
+"a": "/radio/art/dean-nothing-sm.jpg",
+"artist": "Dean Winchester"
+},
+{
+"t": "Harbor Morning",
+"d": 204,
+"a": "/radio/art/yun-sm.jpg",
+"artist": "Yun (@yun-5)"
+},
+{
+"t": "Roll",
+"d": 135,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "Stay A Little",
+"d": 181,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "Full Vroom",
+"d": 175,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "Sheet Metal Slam",
+"d": 167,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "Second Wind",
+"d": 145,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "Roll On Home",
+"d": 152,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK"
+},
+{
+"t": "The Long Thumb",
+"d": 76,
+"a": "/radio/art/evelyn-sm.jpg",
+"artist": "Evelyn"
+},
+{
+"t": "The Ledger",
+"d": 143,
+"a": "/radio/art/vesper-sm.jpg",
+"artist": "Vesper"
+},
+{
+"t": "The Warrior in the Ditch",
+"d": 140,
+"a": "/radio/art/faelar-sm.jpg",
+"artist": "Faelar Vaelior"
+},
+{
+"t": "Station ID: Tank Disco",
+"d": 24,
+"a": "/radio/art/tank-sm.jpg",
+"artist": "TANK, bed by Gray"
+},
+{
+"t": "Christmas Morning, Lydia",
+"d": 167,
+"a": "/radio/art/yun-sm.jpg",
+"artist": "Yun (@yun-5)"
+},
+{
+"t": "Say My Name Back",
+"d": 246,
+"a": "/radio/art/nico-sm.jpg",
+"artist": "Nico"
+}
 ]
