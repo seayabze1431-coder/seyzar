@@ -112,5 +112,17 @@
   "d": 76,
   "a": "/radio/art/evelyn-sm.jpg",
   "artist": "Evelyn"
+ },
+ {
+  "t": "The Ledger",
+  "d": 143,
+  "a": "/radio/art/vesper-sm.jpg",
+  "artist": "Vesper"
+ },
+ {
+  "t": "The Warrior in the Ditch",
+  "d": 140,
+  "a": "/radio/art/faelar-sm.jpg",
+  "artist": "Faelar Vaelior"
  }
 ]
