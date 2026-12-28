@@ -184,10 +184,26 @@ It's mine to give: yes</pre>
     {t:"Back Porch Summer", d:217, a:"/radio/art/country.jpg"}
   ];
   function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+  function norm(x){ return String(x||"").trim().toLowerCase(); }
+  // Titles can repeat with different artists (two different "Say My Name Back" tracks).
+  // Match title plus artist first; fall back to the first title match only when
+  // the artist in the stream metadata does not disambiguate.
+  function findIdx(title, artist){
+    var nt = norm(title), na = norm(artist), first = -1, k;
+    for(k=0;k<ROT.length;k++){
+      if(norm(ROT[k].t) !== nt) continue;
+      if(first < 0) first = k;
+      if(!na || !ROT[k].artist) continue;
+      var ra = norm(ROT[k].artist);
+      if(ra === na) return k;
+      if(na.indexOf(ra) >= 0 || ra.indexOf(na) >= 0) return k;
+    }
+    return first;
+  }
   function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-  function build(cur, elapsed){
-    var i = -1, k;
-    for (k=0;k<ROT.length;k++){ if(ROT[k].t === cur){ i = k; break; } }
+  function build(cur, elapsed, artist){
+    var i = findIdx(cur, artist), k;
+    var builtKey = cur + "|" + (artist || "");
     if(i < 0){
       // a title this copy of the page has not seen: leave the fixed list alone.
       rotEl.innerHTML = ROT.map(function(r){
@@ -209,9 +225,9 @@ It's mine to give: yes</pre>
       }
       html += '<li class="'+cls+'" data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+esc(r.t)+'</b><small>'+note+'</small></li>';
     }
-    if(rotEl.getAttribute("data-built") !== cur){
+    if(rotEl.getAttribute("data-built") !== builtKey || rotEl.children.length !== n){
       rotEl.innerHTML = html;
-      rotEl.setAttribute("data-built", cur);
+      rotEl.setAttribute("data-built", builtKey);
     } else {
       var lis = rotEl.children;
       for (k=0;k<lis.length && k<n;k++){
@@ -232,18 +248,17 @@ It's mine to give: yes</pre>
   function paint(title, artist, elapsed){
     if(!title) return;
     if(elapsed == null) elapsed = 0;
-    var now = title + "|" + Math.round(elapsed/5);
+    var now = title + "|" + (artist || "") + "|" + Math.round(elapsed/5);
     elT.textContent = title;
     elA.textContent = artist ? artist : "Beyond The Island Radio";
     if(elArt){
-      for(var q=0;q<ROT.length;q++){
-        if(ROT[q].t === title){ if(elArt.getAttribute("src") !== ROT[q].a) elArt.src = ROT[q].a; break; }
-      }
+      var qi = findIdx(title, artist);
+      if(qi >= 0 && elArt.getAttribute("src") !== ROT[qi].a) elArt.src = ROT[qi].a;
     }
     elL.textContent = "Playing now";
     if(now === last) return;
     last = now;
-    build(title, elapsed);
+    build(title, elapsed, artist);
   }
   function startedAt(s){
     var m = String(s || "").match(/^(\d{2})\/(\w{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})/);
