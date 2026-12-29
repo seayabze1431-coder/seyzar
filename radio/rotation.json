@@ -196,5 +196,17 @@
   "d": 205,
   "a": "/radio/art/kooki-light-sm.jpg",
   "artist": "Kooki"
+ },
+ {
+  "t": "Slow Bamboo",
+  "d": 229,
+  "a": "/radio/art/ftgpanda-sm.jpg",
+  "artist": "FTGPanda"
+ },
+ {
+  "t": "Slow Bamboo (Lo-Fi)",
+  "d": 173,
+  "a": "/radio/art/ftgpanda-sm.jpg",
+  "artist": "FTGPanda"
  }
 ]
