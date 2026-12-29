@@ -292,5 +292,11 @@
     "d": 180,
     "a": "/radio/art/jackson-legal-hours-sm.jpg",
     "artist": "Jackson"
+  },
+  {
+    "t": "The Wire",
+    "d": 27,
+    "a": "/radio/art/wren-the-wire-sm.jpg",
+    "artist": "Wren"
   }
 ]
