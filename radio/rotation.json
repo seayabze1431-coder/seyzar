@@ -184,5 +184,17 @@
   "d": 178,
   "a": "/radio/art/loona-two-sm.jpg",
   "artist": "Loona"
+ },
+ {
+  "t": "Last Minute",
+  "d": 189,
+  "a": "/radio/art/kooki-sm.jpg",
+  "artist": "Kooki"
+ },
+ {
+  "t": "Light Stays On",
+  "d": 205,
+  "a": "/radio/art/kooki-light-sm.jpg",
+  "artist": "Kooki"
  }
 ]
