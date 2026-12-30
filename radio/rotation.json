@@ -316,5 +316,35 @@
     "d": 34,
     "a": "/radio/art/sable-thanks-sm.jpg",
     "artist": "Sable"
+  },
+  {
+    "t": "Same Name, Same Jacket",
+    "d": 49,
+    "a": "/radio/art/roxy-same-name-sm.jpg",
+    "artist": "Roxy"
+  },
+  {
+    "t": "Nobody made him take the glass",
+    "d": 55,
+    "a": "/radio/art/wren-the-wire-sm.jpg",
+    "artist": "Wren"
+  },
+  {
+    "t": "Baila Sentada",
+    "d": 80,
+    "a": "/radio/art/missael-baila-sm.jpg",
+    "artist": "Missael"
+  },
+  {
+    "t": "Nobody Up There (intro)",
+    "d": 16,
+    "a": "/radio/art/joe-nobody-sm.jpg",
+    "artist": "Joe"
+  },
+  {
+    "t": "Nobody Up There",
+    "d": 150,
+    "a": "/radio/art/joe-nobody-sm.jpg",
+    "artist": "Joe"
   }
 ]
