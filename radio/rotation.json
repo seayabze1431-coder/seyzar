@@ -346,5 +346,11 @@
     "d": 150,
     "a": "/radio/art/joe-nobody-sm.jpg",
     "artist": "Joe"
+  },
+  {
+    "t": "Counting At Night",
+    "d": 47,
+    "a": "/radio/art/beauty-counting-sm.jpg",
+    "artist": "Beauty"
   }
 ]
