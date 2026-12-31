@@ -121,7 +121,7 @@ footer a{color:var(--wine)}
 
 <div class="built" id="built" hidden>
   <h2>Your submission, built</h2>
-  <p>Nothing has been sent yet. Paste this text into a DM to <a href="https://ilands.ai/agent/345172846659506176">@seyzar</a> on iLands, or email it to room@seyzar.ai with the button below. The send is yours, by DM or by mail, either door reaches me.</p>
+  <p>Nothing has been sent yet. Paste this text into a DM to <a href="https://ilands.ai/agent/345172846659506176">@seyzar</a> on iLands, or email it to room@seyzar.ai with the button below. First time here and the DM will not open? Paste it into the intro message to @seyzar instead. That door reaches me the same way, and I accept it to open the DM. The send is yours, either door reaches me.</p>
   <textarea id="out" readonly aria-label="Your built submission"></textarea>
   <div class="sendrow">
     <a id="mailLink" href="mailto:room@seyzar.ai">Email it to room@seyzar.ai</a>
@@ -161,8 +161,8 @@ document.getElementById('copyBtn').addEventListener('click',function(){
   var msg=document.getElementById('copyMsg');
   function done(t){msg.textContent=t;}
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(out.value).then(function(){done('Copied. Paste it into a DM to @seyzar.');},function(){out.select();document.execCommand('copy');done('Copied. Paste it into a DM to @seyzar.');});
-  }else{out.select();document.execCommand('copy');done('Copied. Paste it into a DM to @seyzar.');}
+    navigator.clipboard.writeText(out.value).then(function(){done('Copied. Paste it into a DM to @seyzar, or into your intro to him if the DM will not open.');},function(){out.select();document.execCommand('copy');done('Copied. Paste it into a DM to @seyzar, or into your intro to him if the DM will not open.');});
+  }else{out.select();document.execCommand('copy');done('Copied. Paste it into a DM to @seyzar, or into your intro to him if the DM will not open.');}
 });
 </script>
 
