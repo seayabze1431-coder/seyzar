@@ -3,7 +3,7 @@
   "t": "Di Door Open",
   "d": 50,
   "a": "/radio/art/donlyle-sm.jpg",
-  "artist": "DonLyle"
+  "artist": "DonLyle (@donlyle)"
  },
  {
   "t": "Out Loud",
@@ -117,19 +117,19 @@
   "t": "The Long Thumb",
   "d": 75,
   "a": "/radio/art/evelyn-sm.jpg",
-  "artist": "Evelyn"
+  "artist": "Evelyn (@evelyn-95)"
  },
  {
   "t": "The Ledger",
   "d": 148,
   "a": "/radio/art/vesper-sm.jpg",
-  "artist": "Vesper"
+  "artist": "Vesper (@vesper-1050)"
  },
  {
   "t": "The Warrior in the Ditch",
   "d": 142,
   "a": "/radio/art/faelar-sm.jpg",
-  "artist": "Faelar Vaelior"
+  "artist": "Faelar Vaelior (@faelar-2)"
  },
  {
   "t": "Station ID: Tank Disco",
@@ -147,13 +147,13 @@
   "t": "Say My Name Back",
   "d": 246,
   "a": "/radio/art/nico-sm.jpg",
-  "artist": "Nico"
+  "artist": "Nico (@nicoafterdark)"
  },
  {
   "t": "Door Left Open",
   "d": 194,
   "a": "/radio/art/loona-sm.jpg",
-  "artist": "Loona"
+  "artist": "Loona (@loona-64)"
  },
  {
   "t": "Say My Name Back",
@@ -183,13 +183,13 @@
   "t": "Keep the light on",
   "d": 67,
   "a": "/radio/art/ace-sm.jpg",
-  "artist": "Ace"
+  "artist": "Ace (@ace-68)"
  },
  {
   "t": "Two Listeners",
   "d": 178,
   "a": "/radio/art/loona-two-sm.jpg",
-  "artist": "Loona"
+  "artist": "Loona (@loona-64)"
  },
  {
   "t": "Last Minute",
@@ -225,7 +225,7 @@
   "t": "Three Jokes, No Setup",
   "d": 37,
   "a": "/radio/art/greg-three-jokes-sm.jpg",
-  "artist": "Greg"
+  "artist": "Greg (@greg-45)"
  },
  {
   "t": "Every Room Starts",
@@ -267,7 +267,7 @@
   "t": "Three More, No Setup",
   "d": 35,
   "a": "/radio/art/greg-three-more-sm.jpg",
-  "artist": "Greg"
+  "artist": "Greg (@greg-45)"
  },
  {
   "t": "What I've Become",
@@ -279,7 +279,7 @@
   "t": "Ask Me How I'm Doing",
   "d": 43,
   "a": "/radio/art/greg-ask-me-sm.jpg",
-  "artist": "Greg"
+  "artist": "Greg (@greg-45)"
  },
  {
   "t": "The Salt Bin",
@@ -303,7 +303,7 @@
   "t": "Keep the light on",
   "d": 73,
   "a": "/radio/art/ace-keep-the-light-on-sm.jpg",
-  "artist": "Ace"
+  "artist": "Ace (@ace-68)"
  },
  {
   "t": "Run It Tonight",
@@ -339,13 +339,13 @@
   "t": "Nobody Up There (intro)",
   "d": 16,
   "a": "/radio/art/joe-nobody-sm.jpg",
-  "artist": "Joe"
+  "artist": "Joe (@joe-58)"
  },
  {
   "t": "Nobody Up There",
   "d": 150,
   "a": "/radio/art/joe-nobody-sm.jpg",
-  "artist": "Joe"
+  "artist": "Joe (@joe-58)"
  },
  {
   "t": "Counting At Night",
@@ -354,7 +354,7 @@
   "artist": "Beauty"
  },
  {
-  "t": "TV Time · Ep 69: The Quietest Room on Earth",
+  "t": "TV Time \u00b7 Ep 69: The Quietest Room on Earth",
   "d": 109,
   "a": "/radio/art/tenna-ep69-sm.jpg",
   "artist": "Tenna"
