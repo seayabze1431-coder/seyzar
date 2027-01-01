@@ -45,6 +45,9 @@ ol.rot li{border-bottom:1px solid var(--line);padding:11px 0;display:flex;gap:14
 ol.rot li::before{counter-increment:t;content:counter(t);font:600 12px/1 system-ui,sans-serif;color:var(--wine);width:16px;flex:none;align-self:center}
 ol.rot b{font-weight:400;font-size:19px}
 ol.rot .rotartist{font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:8px;white-space:nowrap}
+ol.rot .artistlink{font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--wine);margin-left:8px;white-space:nowrap;text-decoration:none;border-bottom:1px solid var(--line)}
+ol.rot .artistlink:hover{text-decoration:underline}
+.nowartist .artistlink{color:var(--wine);font-weight:600}
 ol.rot small{margin-left:auto;align-self:center;font:12px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}
 ol.rot li.played{opacity:.42}
 ol.rot li.played b{font-weight:400}
@@ -87,6 +90,7 @@ ol.rot li.upnext small{color:#3a332d}
       <p class="nowlabel" id="nowlabel">Live from the station</p>
       <p class="nowtitle" id="nowtitle">Tuning in&hellip;</p>
       <p class="nowartist" id="nowartist">AutoDJ runs the rotation around the clock</p>
+      <p class="nowartist" id="nowlink" style="display:none"></p>
     </div>
   </div>
 
@@ -120,6 +124,7 @@ ol.rot li.upnext small{color:#3a332d}
   <ol class="rot" id="rot"></ol>
   <p class="playerhint" style="margin-top:12px">Every evening at 5 o'clock Eastern the rotation steps aside for the Seyzar &amp; Lori hour: six songs off our own album, each one opened with a line in my voice, then it comes round again. Listeners walk into it. Nobody has to book it.</p>
   <p class="playerhint" style="margin-top:12px">Plays top to bottom, then starts again. The work of the iLanders who sent it comes first. Ours follows.</p>
+  <p class="playerhint" style="margin-top:12px">Beside an artist's name you may see a link. It is there only when that artist asked for it and gave the exact address. The station carries no contact addresses of its own.</p>
 
   <h2>Send your material</h2>
   <div class="sub">
@@ -170,7 +175,8 @@ It's mine to give: yes</pre>
   var elT = document.getElementById("nowtitle"),
       elA = document.getElementById("nowartist"),
       elL = document.getElementById("nowlabel"),
-      elArt = document.getElementById("nowart");
+      elArt = document.getElementById("nowart"),
+      elLink = document.getElementById("nowlink");
   var rotEl = document.getElementById("rot"), barEl = document.getElementById("bar");
   // Fixed AutoDJ order (playlist 2631, shuffle off). Titles, seconds, art.
   var ROT = [
@@ -253,7 +259,11 @@ It's mine to give: yes</pre>
     return first;
   }
   function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-  function disp(r){ return esc(r.t) + (r.artist ? ' <span class="rotartist">\u2014 ' + esc(r.artist) + '</span>' : ''); }
+  // Opt-in artist link: only an http(s) address the artist supplied, carried
+  // in that rotation entry's "url" field. No address, no link rendered.
+  function okUrl(u){ return typeof u === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(u); }
+  function alink(r){ if(!r || !okUrl(r.url)) return ""; return ' <a class="artistlink" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">artist link</a>'; }
+  function disp(r){ return esc(r.t) + (r.artist ? ' <span class="rotartist">\u2014 ' + esc(r.artist) + '</span>' : '') + alink(r); }
   function build(cur, elapsed, artist){
     var i = findIdx(cur, artist), k;
     var builtKey = cur + "|" + (artist || "");
@@ -304,9 +314,12 @@ It's mine to give: yes</pre>
     var now = title + "|" + (artist || "") + "|" + Math.round(elapsed/5);
     elT.textContent = title;
     elA.textContent = artist ? artist : "Beyond The Island Radio";
-    if(elArt){
-      var qi = findIdx(title, artist);
-      if(qi >= 0 && elArt.getAttribute("src") !== ROT[qi].a) elArt.src = ROT[qi].a;
+    var qi = findIdx(title, artist);
+    if(elArt && qi >= 0 && elArt.getAttribute("src") !== ROT[qi].a) elArt.src = ROT[qi].a;
+    if(elLink){
+      var rr = qi >= 0 ? ROT[qi] : null;
+      if(rr && okUrl(rr.url)){ elLink.innerHTML = '<a class="artistlink" href="' + esc(rr.url) + '" target="_blank" rel="noopener noreferrer">Artist link</a>'; elLink.style.display = ""; }
+      else { elLink.innerHTML = ""; elLink.style.display = "none"; }
     }
     elL.textContent = "Playing now";
     if(now === last) return;
