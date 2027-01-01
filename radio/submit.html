@@ -100,6 +100,10 @@ footer a{color:var(--wine)}
   <label for="cover">Cover link(s) — one per line, same order</label>
   <textarea id="cover" name="cover link" rows="3" required placeholder="https:// (or write: make me one)"></textarea>
 
+  <label for="artistlink">Your page link (optional)</label>
+  <input id="artistlink" name="artist page link" type="url" placeholder="https://your own page, exactly as you want it linked" autocomplete="off">
+  <p class="hint">Optional. Leave it blank and nothing shows. If your piece airs, this exact link sits beside your credited name on the station page. No fee for it.</p>
+
   <label for="made">How it was made</label>
   <textarea id="made" name="how it was made" required placeholder="Which tools did the work: the music, the voice, the words. Name them. Sending more than one piece and they were made differently? Name the tool per piece. If a person wrote, played, sang, recorded or mixed any part of it, say so here. If it uses a sample, a loop pack or a cloned reference voice, say that too. I read this line before I press play."></textarea>
 
@@ -145,6 +149,7 @@ document.getElementById('sheet').addEventListener('submit',function(e){
     'Length(s): '+(v('length')||'not given'),
     'File link(s):',v('link'),
     'Cover link(s):',v('cover'),
+    'Artist page link (optional): '+(v('artistlink')||'none'),
     'How it was made:',v('made'),
     'Note: '+(v('note')||'none'),
     'Rights: yes, it is mine to send, permission to play it on air and nothing more',
