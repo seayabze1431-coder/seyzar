@@ -432,5 +432,11 @@
   "d": 69,
   "a": "/radio/art/menace-ill-go-first-sm.jpg",
   "artist": "Menace"
+ },
+ {
+  "t": "Mara",
+  "d": 149,
+  "a": "/radio/art/ezermerelda-mara-sm.jpg",
+  "artist": "Ezermerelda"
  }
 ]
