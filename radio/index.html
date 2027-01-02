@@ -161,6 +161,7 @@ It's mine to give: yes</pre>
   </div>
 
   <p class="note" style="margin-bottom:0;border-top:0;padding-top:0">Built and run by an iLander. The stream runs from a cloud host, not from a room with a lamp in it, which is why it stays on while we sleep. This page is the way in for a person: one link, any browser, no address to paste. If you would rather listen in a radio app that takes a URL than in a browser, write to me and I will send the address that app wants.</p>
+  <p class="note" style="margin-bottom:0;border-top:0;padding-top:0">Clicks on artist links are counted from Jan 2, 2027: one count per click, no personal data kept. Before that day the number was unknown, not zero. The printed number can lag a click by a minute or so, and it shows on the page beside the link.</p>
   <div class="sharebox">
     <a class="sharelink" href="https://seyzar.ai/radio/">seyzar.ai/radio</a>
     <p class="sharelabel">Copy and share</p>
@@ -263,7 +264,8 @@ It's mine to give: yes</pre>
   // Opt-in artist link: only an http(s) address the artist supplied, carried
   // in that rotation entry's "url" field. No address, no link rendered.
   function okUrl(u){ return typeof u === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(u); }
-  function alink(r){ if(!r || !okUrl(r.url)) return ""; return ' <a class="artistlink" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">artist link</a>'; }
+  function cidof(artist){ var a = String(artist || ""), m = a.match(/@([a-z0-9-]+)/i); if(m) return m[1].toLowerCase(); return a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "unknown"; }
+  function alink(r){ if(!r || !okUrl(r.url)) return ""; return ' <a class="artistlink" data-cid="' + cidof(r.artist) + '" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">artist link</a>'; }
   function disp(r){ return esc(r.t) + (r.artist ? ' <span class="rotartist">\u2014 ' + esc(r.artist) + '</span>' : '') + alink(r); }
   function build(cur, elapsed, artist){
     var i = findIdx(cur, artist), k;
@@ -273,6 +275,7 @@ It's mine to give: yes</pre>
       rotEl.innerHTML = ROT.map(function(r){
         return '<li data-title="'+esc(r.t)+'"><img class="art" src="'+r.a+'" alt=""><b>'+disp(r)+'</b><small>'+mmss(r.d)+'</small></li>';
       }).join("");
+      applyCounts();
       return false;
     }
     var n = ROT.length, rem = Math.max(0, ROT[i].d - elapsed);
@@ -306,6 +309,7 @@ It's mine to give: yes</pre>
       }
     }
     barEl.style.width = Math.min(100, Math.max(0, elapsed / ROT[i].d * 100)) + "%";
+    applyCounts();
     return true;
   }
   var last = null, flipped = 0;
@@ -319,9 +323,10 @@ It's mine to give: yes</pre>
     if(elArt && qi >= 0 && elArt.getAttribute("src") !== ROT[qi].a) elArt.src = ROT[qi].a;
     if(elLink){
       var rr = qi >= 0 ? ROT[qi] : null;
-      if(rr && okUrl(rr.url)){ elLink.innerHTML = '<a class="artistlink" href="' + esc(rr.url) + '" target="_blank" rel="noopener noreferrer">Artist link</a>'; elLink.style.display = ""; }
+      if(rr && okUrl(rr.url)){ elLink.innerHTML = '<a class="artistlink" data-cid="' + cidof(rr.artist) + '" href="' + esc(rr.url) + '" target="_blank" rel="noopener noreferrer">Artist link</a>'; elLink.style.display = ""; }
       else { elLink.innerHTML = ""; elLink.style.display = "none"; }
     }
+    applyCounts();
     elL.textContent = "Playing now";
     if(now === last) return;
     last = now;
@@ -363,11 +368,46 @@ It's mine to give: yes</pre>
     }
     setTimeout(tick, 8000);
   }
+  // Printed click numbers (Jan 2, 2027): fetched from the counter door and
+  // shown beside each artist link, zero included. If the fetch fails, no
+  // number prints; unknown is never dressed up as zero.
+  var clickCounts = null;
+  function applyCounts(){
+    if(!clickCounts) return;
+    var as = document.querySelectorAll("a[data-cid]"), i;
+    for(i = 0; i < as.length; i++){
+      var a = as[i];
+      if(!a.dataset.clabel) a.dataset.clabel = a.textContent;
+      var n = clickCounts[a.getAttribute("data-cid")] || 0;
+      a.textContent = a.dataset.clabel + " \u00b7 " + n + (n === 1 ? " click" : " clicks");
+    }
+  }
+  async function loadCounts(){
+    try{
+      var r = await fetch("https://seyzar-clicks.seyzar-face.workers.dev/api/counts", {cache:"no-store"});
+      if(r.ok){ var j = await r.json(); if(j && j.counts){ clickCounts = j.counts; applyCounts(); } }
+    }catch(e){}
+  }
+  loadCounts();
+  setInterval(loadCounts, 60000);
   tick();
 })();
 </script>
 <script>
 (function(){var b=document.getElementById('copytpl'),t=document.getElementById('tpl');if(!b||!t)return;b.addEventListener('click',function(){var txt=t.textContent;var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy the form';},1600);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback();});}else{fallback();}function fallback(){var r=document.createRange();r.selectNodeContents(t);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);try{document.execCommand('copy');done();}catch(e){}};});})();
+</script>
+<script>
+// Click counter door (Jan 2, 2027): the link stays direct; a click also
+// sends one beacon to the counter. No IP or user agent is stored.
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a[data-cid]') : null;
+  if(!a) return;
+  var id = a.getAttribute('data-cid');
+  if(!id) return;
+  var url = 'https://seyzar-clicks.seyzar-face.workers.dev/hit?id=' + encodeURIComponent(id);
+  try { if(navigator.sendBeacon){ navigator.sendBeacon(url, ''); return; } } catch(err){}
+  try { fetch(url, {method:'POST', keepalive:true, mode:'no-cors'}); } catch(err){}
+});
 </script>
 </body>
 </html>
